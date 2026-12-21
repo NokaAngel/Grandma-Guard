@@ -623,3 +623,33 @@ if (failures > 0) {
 } else {
   console.log(`${cases.length} page, ${linkCases.length} link, and ${emailCases.length} email cases passed.`);
 }
+
+const familiar = {
+  sender: 'Billing', fromAddress: 'billing@trusted-bills.example', subject: 'Your statement',
+  safePatterns: [{ kind: 'from-domain', value: 'trusted-bills.example', hits: 1, lastSeen: Date.now() }]
+};
+for (const [bodyText, expected] of [
+  ['Your statement is available.', 'safe-learned'],
+  ['Never share your verification code.', 'safe-learned'],
+  ['Do not send us your security code.', 'safe-learned'],
+  ['Please send me your veri\u200bfication code.', 'code-request'],
+  ['Move your money into a safe account.', 'money-transfer']
+]) {
+  assert.equal(analyzeEmailMessage({ ...familiar, bodyText }).kind, expected);
+}
+const changed = analyzeEmailMessage({ ...familiar,
+  links: [{ href: 'https://paypal-secure-login.top/secure', linkText: 'PayPal login' }] });
+assert.equal(changed.kind, 'link');
+assert.equal(changed.suspicious, true);
+
+for (const [text, kind] of [
+  ['Install ScreenConnect to cancel the charge', 'remote-access'],
+  ['Invoice renewed. Call 800-555-0100 to cancel.', 'refund-call'],
+  ['Job offer: deposit the check and buy equipment.', 'job-payment'],
+  ['Provide your seed phrase to verify your account', 'wallet-recovery'],
+  ['Send the gift card number', 'gift-code'],
+  ['IRS arrest warrant. Pay immediately.', 'government-pressure'],
+  ['Download AnyDesk for Windows', null],
+  ['Never share your recovery phrase', null]
+]) assert.equal(globalThis.GrandmaGuardDetection.analyzeRequest(text)?.kind ?? null, kind);
+assert.equal(analyzeLink({href: 'https://example.org/file.pdf.exe'}).download.kind, 'disguised');

@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Grandma Guard",
-  "version": "2.2.0",
+  "version": "2.4.0",
   "description": "Stops high-confidence fake virus, tech-support, notification-bait, phishing, and forced-update pages.",
   "permissions": [
     "storage",
     "webNavigation",
-    "alarms"
+    "alarms",
+    "declarativeNetRequest"
   ],
   "host_permissions": [
     "http://*/*",
@@ -17,9 +18,14 @@
       "rule-packs-data.js",
       "rule-packs.js",
       "detection-engine.js",
+      "local-safety.js",
+      "network-guard.js",
       "rule-pack-sync.js",
       "background.js"
     ]
+  },
+  "declarative_net_request": {
+    "rule_resources": [{ "id": "bundled_threats", "enabled": true, "path": "data/network-rules.json" }]
   },
   "content_scripts": [
     {
@@ -31,6 +37,8 @@
         "rule-packs-data.js",
         "rule-packs.js",
         "detection-engine.js",
+        "local-safety.js",
+        "clipboard-guard.js",
         "detector.js",
         "trap-guard.js",
         "false-positive-report.js",

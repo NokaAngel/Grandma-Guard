@@ -6,6 +6,8 @@ try {
       'rule-packs-data.js',
       'rule-packs.js',
       'detection-engine.js',
+      'local-safety.js',
+      'network-guard.js',
       'rule-pack-sync.js'
     );
   }
@@ -48,32 +50,6 @@ function matchGlobalBlock(value) {
     return null;
   }
   return packs.matchBlockedUrl(value);
-}
-
-async function handleResolveShortLink(message) {
-  const href = String(message?.href || '');
-  if (!isWebUrl(href)) {
-    return { ok: false };
-  }
-  try {
-    const response = await fetch(href, {
-      method: 'HEAD',
-      redirect: 'follow',
-      cache: 'no-store'
-    });
-    return { ok: true, finalHref: response.url || href };
-  } catch {
-    try {
-      const response = await fetch(href, {
-        method: 'GET',
-        redirect: 'follow',
-        cache: 'no-store'
-      });
-      return { ok: true, finalHref: response.url || href };
-    } catch {
-      return { ok: false };
-    }
-  }
 }
 
 async function handleVerifyCaregiverPin(message) {
@@ -603,13 +579,6 @@ extensionApi.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message?.type === 'link-warned') {
     handleLinkWarned(message)
-      .then(sendResponse)
-      .catch(() => sendResponse({ ok: false }));
-    return true;
-  }
-
-  if (message?.type === 'resolve-short-link') {
-    handleResolveShortLink(message)
       .then(sendResponse)
       .catch(() => sendResponse({ ok: false }));
     return true;

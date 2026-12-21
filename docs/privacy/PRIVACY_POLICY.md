@@ -1,7 +1,7 @@
 # Grandma Guard Privacy Policy
 
 Effective date: October 28, 2026
-Policy revision: 2.2.0
+Policy revision: 2.3.0 (local development build; not published)
 
 Grandma Guard is designed to detect and stop deceptive fake-virus, tech-support, notification-bait, phishing, account-lock, and forced-update web pages. It can also warn about suspicious messages and links inside supported webmail without replacing the inbox.
 
@@ -29,6 +29,12 @@ On-device email learning is off until you allow it in a one-time inbox prompt or
 plus “Not a scam” corrections you choose while reading an email. A short undo window is offered after a “Not a scam” click so accidental marks can be reversed. If you decline learning, Grandma Guard will not learn from your mail unless you later turn learning on in settings. These patterns stay on the device only, are capped in number, and can be cleared from the options page. Full email bodies are not stored for learning. The published policy is also at https://grandmaguard.nokaangel.dev/privacy/.
 
 The local history is limited to 100 detection events. A one-time Continue request temporarily stores the exact blocked address and a random decision token. Pending decisions expire after five minutes, and a granted one-time bypass expires after two minutes and is consumed when used.
+
+## Local clipboard and verification safeguards
+
+When enabled, Grandma Guard checks selected text during a user-initiated copy event on ordinary webpages. For supported link, payment-address, or command selections outside editable fields and article/code examples, it copies the selection as plain text and prevents later webpage copy-event handlers from replacing it. It does not read the system clipboard, request clipboard-read permission, poll the clipboard, save copied text, or send copied text off the device. Async website clipboard API writes, earlier handlers, embedded frames, other applications, and operating-system malware are not fully covered.
+
+Visible non-editor text is checked locally for combined fake-verification and paste-and-execute instructions. This produces a ClickFix warning, not a system command blocker. A local preference enables or disables both safeguards. No text or warning history is retained by this feature. Known malicious navigation is blocked locally by browser network rules built from verified signed threat data; warning-only domains do not become network blocks.
 
 ## Optional domain rule pack updates
 
@@ -73,6 +79,8 @@ The `storage` permission is used for the limited local detection history, option
 The `webNavigation` permission is used to stop navigation to family blocklist hostnames and remembered suspicious link domains before the page loads. No navigation data is transmitted off the device.
 
 The `alarms` permission is used to schedule optional background checks for updated public domain rule packs about once per day. No alarm sends user data off the device.
+
+The `declarativeNetRequest` permission installs bundled and dynamic known-threat rules so the browser can block matching top-level and embedded-frame navigation before sending the request. It does not send URLs to a reputation service. Only rule counts and update success status are stored locally; no per-request network logs are collected by this feature.
 
 Access to HTTP and HTTPS pages is required because Grandma Guard must inspect visible page and link signals locally before a visitor interacts with a suspected scam page or email link.
 

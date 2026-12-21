@@ -15,7 +15,7 @@ if (-not (Test-Path -LiteralPath $sourcePath)) {
 
 $privateKeyPath = Join-Path $projectRoot ".rule-pack-private.pem"
 $signScript = Join-Path $projectRoot "tools\sign-rule-pack.mjs"
-if ((Test-Path -LiteralPath $privateKeyPath) -and (Test-Path -LiteralPath $signScript)) {
+if (($env:RULE_PACK_SIGNING_KEY_FILE -or (Test-Path -LiteralPath $privateKeyPath)) -and (Test-Path -LiteralPath $signScript)) {
   & $NodeExecutable $signScript
   if ($LASTEXITCODE -ne 0) {
     throw "Rule pack signing failed."

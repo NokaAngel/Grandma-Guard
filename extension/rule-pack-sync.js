@@ -48,15 +48,16 @@
       }
 
       const currentVersion = Number(state.remoteRulePack?.version) || 0;
-      if (!force && normalized.version < currentVersion) {
+      if (normalized.version < currentVersion) {
         return { ok: false, reason: 'older-than-cache' };
       }
 
       await extensionApi.storage.local.set({
-        remoteRulePack: normalized,
+        // Keep the original signed bytes/structure; normalization changes the signed payload.
+        remoteRulePack: payload,
         remoteRulePackFetchedAt: now
       });
-      await packs.setRemoteCache(normalized);
+      await packs.setRemoteCache(payload);
 
       return {
         ok: true,

@@ -1,0 +1,35 @@
+[
+  {
+    "id": 20000,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https?://dbh01pghubcc738qo100\\.ironboostlabs\\.com(:[0-9]+)?/",
+      "isUrlFilterCaseSensitive": false,
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame"
+      ]
+    }
+  },
+  {
+    "id": 20001,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "ironboostlabs.com"
+      ],
+      "regexFilter": "^https?://[^/]+/pibroy92hf/",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame"
+      ]
+    }
+  }
+]

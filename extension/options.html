@@ -81,7 +81,7 @@
         </svg>
         Trusted websites
       </h3>
-      <p class="options-meta">Add a hostname such as <code>example.com</code>. Grandma Guard will not block that site or its subdomains.</p>
+      <p class="options-meta">Add a hostname such as <code>example.com</code> to bypass heuristic site warnings. Signed known-threat blocks and local clipboard/ClickFix safeguards still apply.</p>
       <div class="options-row trusted-row">
         <label class="trusted-input">
           <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -106,6 +106,14 @@
         <button id="refreshRulePack" class="secondary" type="button">Refresh domain lists now</button>
       </div>
       <p id="rulePackStatus" class="options-meta">Checking domain list status…</p>
+
+      <h3 class="options-subtitle">Clipboard and verification safety</h3>
+      <label class="options-toggle">
+        <input id="localSafetyEnabled" type="checkbox" checked>
+        <span>Protect selected links, payment addresses, and commands; warn about fake verification commands</span>
+      </label>
+      <p class="options-meta">Works locally on ordinary webpages. No clipboard history or background clipboard reads. Protects supported copy events, not every clipboard API or other application. Copy buttons, editors, and article/code examples are left alone. Known threats can be blocked before loading; your browser may show its own blocked-page error.</p>
+      <p id="networkGuardStatus" class="options-meta"></p>
 
       <h3 class="options-subtitle">Family blocklist</h3>
       <p class="options-meta">Add hostnames that should never use Continue on this device, even with a PIN.</p>

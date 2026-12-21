@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safety center | Grandma Guard</title><link rel="stylesheet" href="safety.css"></head>
+<body><main class="gg-center">
+<a class="gg-brand" href="#check"><img src="icons/logo-v2-48.png" width="44" height="44" alt=""> Grandma Guard</a>
+<nav aria-label="Safety tools"><a href="#check">Check something</a><a href="#recover">Get help now</a><a href="#library">Scam library</a><a href="#rules">Threat list</a><a href="#report">Report</a></nav>
+<section id="check" class="gg-card">
+<small>PRIVATE CHECK</small>
+<h1>Does this look like a scam?</h1>
+<p>Paste a website address or message. The check runs on this device without visiting the address. Leave out passwords, card numbers and security codes.</p>
+<label for="sample">Link or message</label>
+<textarea id="sample" maxlength="20000" rows="4" autocomplete="off" spellcheck="false" placeholder="Paste here"></textarea>
+<div class="gg-row"><button id="inspect" disabled>Check now</button><button id="clear" class="quiet">Clear</button></div>
+<details><summary>Check a QR code from a picture</summary><p id="qrInfo">Choose a PNG or JPEG up to 5 MB. The image stays on your device.</p>
+<input type="file" id="qr" accept="image/png,image/jpeg" disabled></details>
+<div id="verdict" role="status" aria-live="polite"></div>
+<p id="pack" class="gg-muted">Loading signed rules…</p>
+</section>
+<section id="recover" class="gg-card">
+<small>GET HELP NOW</small><h2>What happened?</h2>
+<p>It’s okay to stop the conversation. Take one step at a time. Use a different, trusted device if someone has remote access.</p>
+<details><summary>I sent money or shared a card</summary><p>Call the bank or payment provider using a number from your card or official app. Report fraud and ask whether they can reverse or stop the transaction. Keep receipts, including gift cards.</p></details>
+<details><summary>I shared a password or code</summary><p>Open the real account from a trusted device. Change the password there and anywhere you reused it. Sign out other sessions, review recovery details and turn on two-step verification.</p></details>
+<details><summary>I gave someone access to my device</summary><p>Disconnect that device from the internet. From another device, contact your bank if financial accounts were open. Ask a trusted technician to check for remote access software and run a security scan before reconnecting.</p></details>
+<details><summary>I shared my identity information</summary><p>In the US, use <a href="https://www.identitytheft.gov/" rel="noreferrer">IdentityTheft.gov</a> for a recovery plan.</p></details>
+<p><a href="https://consumer.ftc.gov/articles/what-do-if-you-were-scammed" rel="noreferrer">FTC recovery guide</a> · <a href="https://reportfraud.ftc.gov/" rel="noreferrer">Report fraud in the US</a></p>
+<div id="family" hidden><label for="trusted">A person you can call for help</label><input id="trusted" maxlength="100" placeholder="Name and phone number" autocomplete="off">
+<button id="saveContact">Save on this device</button><button id="forget" class="quiet">Remove</button><p id="saved" role="status"></p></div>
+</section>
+<section id="library" class="gg-card"><small>SCAM LIBRARY</small><h2>Recognize the request</h2>
+<details><summary>“Call us to cancel this charge.”</summary><p>Fake invoices use surprise charges to get you on the phone. Check purchases directly in your account. Avoid numbers in the message.</p></details>
+<details><summary>“Install this so I can refund you.”</summary><p>Remote support tools can give another person control. If a stranger asks you to install one, stop and call the company independently.</p></details>
+<details><summary>“Move your money to keep it safe.”</summary><p>Hang up and contact your bank using the number on your card. Do not read out a one-time code.</p></details>
+<details><summary>“Deposit this check for work equipment.”</summary><p>Funds may appear before a check is found to be fake. Verify the employer independently before spending anything.</p></details>
+<details><summary>“Keep this between us.”</summary><p>Pressure to hide a gift card purchase or transfer can isolate you from help. Call someone you trust before paying.</p></details>
+<details><summary>“Paste this command to prove you’re human.”</summary><p>Close the page. Running a command can install software outside your browser.</p></details>
+<details><summary>“Your investment is guaranteed.”</summary><p>Pause before sending cryptocurrency. Keep wallet recovery words private, even if someone offers to recover lost money.</p></details>
+</section>
+<section id="rules" class="gg-card"><small>TRANSPARENCY</small><h2>Reviewed threat rules</h2>
+<p>Blocks and warnings are different. A warning asks you to check first. A block is a reviewed match. Neither list covers every scam.</p>
+<label for="filter">Find a domain or path</label><input id="filter" type="search" autocomplete="off"><p id="count" role="status"></p><ul id="matches"></ul>
+<a href="https://github.com/NokaAngel/Grandma-Guard/commits/main/data/rule-packs.json" rel="noreferrer">Review rule history on GitHub</a></section>
+<section id="report" class="gg-card"><small>COMMUNITY REVIEW</small><h2>Report a site or a mistake</h2>
+<p>Only enter a public domain. Leave out private links, names, inbox contents and account details. GitHub reports are public and require an account.</p>
+<label for="category">What should we review?</label><select id="category"><option>Suspected scam</option><option>Incorrect website warning</option><option>Incorrect email warning</option><option>Official domain request</option></select>
+<label for="domain">Public domain</label><input id="domain" maxlength="253" placeholder="example.org" autocomplete="off" spellcheck="false">
+<button id="prepare">Preview report</button><p id="preview" role="status"></p>
+<a id="submitReport" hidden rel="noreferrer" target="_blank">Open public GitHub draft</a>
+<p>Nothing is sent until you open the draft. Review it on GitHub before submitting. A maintainer must review any rule change.</p></section>
+</main><script src="rule-packs-data.js"></script><script src="rule-packs.js"></script><script src="detection-engine.js"></script><script src="local-safety.js"></script><script src="safety.js"></script></body></html>

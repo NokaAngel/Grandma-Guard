@@ -29,6 +29,7 @@ const autoAfterScamOnContinueToggle = document.getElementById('autoAfterScamOnCo
 const remoteRulePackEnabledToggle = document.getElementById('remoteRulePackEnabled');
 const refreshRulePackButton = document.getElementById('refreshRulePack');
 const rulePackStatus = document.getElementById('rulePackStatus');
+const localSafetyToggle = document.getElementById('localSafetyEnabled');
 const EXTENSION_VERSION = String(extensionApi.runtime?.getManifest?.().version || '');
 
 let trustedHosts = [];
@@ -421,7 +422,9 @@ async function load() {
     afterScamUntil = 0,
     learnedBadLinkHosts: savedLearnedBadLinkHosts = [],
     autoAfterScamOnContinue = true,
-    remoteRulePackEnabled = true
+    remoteRulePackEnabled = true,
+    localSafetyEnabled = true,
+    networkGuardStatus = null
   } = await extensionApi.storage.local.get({
     detectionEvents: [],
     learnedMailPatterns: [],
@@ -437,7 +440,9 @@ async function load() {
     afterScamUntil: 0,
     learnedBadLinkHosts: [],
     autoAfterScamOnContinue: true,
-    remoteRulePackEnabled: true
+    remoteRulePackEnabled: true,
+    localSafetyEnabled: true,
+    networkGuardStatus: null
   });
   render(detectionEvents);
   renderWeeklySummary(detectionEvents);
@@ -450,6 +455,10 @@ async function load() {
   renderAfterScam(afterScamUntil);
   renderLearnedBadLinkHosts(savedLearnedBadLinkHosts);
   autoAfterScamOnContinueToggle.checked = autoAfterScamOnContinue !== false;
+  localSafetyToggle.checked = localSafetyEnabled !== false;
+  document.getElementById('networkGuardStatus').textContent = networkGuardStatus?.ok
+    ? `Network protection active: ${networkGuardStatus.ruleCount} dynamic known-threat rules, plus bundled rules.`
+    : 'Bundled network rules are enabled. Dynamic rule status is not yet available or the latest update failed.';
   if (remoteRulePackEnabledToggle) {
     remoteRulePackEnabledToggle.checked = remoteRulePackEnabled !== false;
   }
@@ -652,5 +661,9 @@ if (remoteRulePackEnabledToggle) {
 if (refreshRulePackButton) {
   refreshRulePackButton.addEventListener('click', refreshRulePackNow);
 }
+
+localSafetyToggle.addEventListener('change', async () => {
+  await extensionApi.storage.local.set({ localSafetyEnabled: localSafetyToggle.checked });
+});
 
 load();

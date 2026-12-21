@@ -15,8 +15,6 @@
   const OVERLAY_ID = 'grandma-guard-link-warning';
   const HOVER_ID = 'grandma-guard-link-hover';
   const STYLE_ID = 'grandma-guard-link-style';
-  const allowedLinks = new Set();
-  const resolvedCache = new Map();
   let trustedHosts = [];
   let learnedBadLinkHosts = [];
   let protectionLevel = 'standard';
@@ -24,7 +22,6 @@
   let afterScamUntil = 0;
   let hoverTimer = null;
   let hoverAnchor = null;
-  let pendingPasteHref = '';
 
   function linkProtectionContext() {
     return {
@@ -210,33 +207,12 @@
     });
   }
 
-  async function resolveShortLink(href) {
-    if (resolvedCache.has(href)) {
-      return resolvedCache.get(href);
-    }
-    let resolved = href;
-    try {
-      const response = await extensionApi.runtime.sendMessage({
-        type: 'resolve-short-link',
-        href
-      });
-      if (response?.ok && response.finalHref) {
-        resolved = response.finalHref;
-      }
-    } catch {
-      // Keep the original href when resolution fails.
-    }
-    resolvedCache.set(href, resolved);
-    return resolved;
-  }
-
-  async function analyzeAnchorLink(anchor, options = {}) {
+  function analyzeAnchorLink(anchor) {
     const href = parseHttpHref(anchor.href || anchor.getAttribute('href') || '');
     if (!href) {
       return null;
     }
 
-    let finalHref = href;
     let hostname = '';
     try {
       hostname = new URL(href).hostname.toLowerCase();
@@ -244,29 +220,24 @@
       return null;
     }
 
-    if (shouldSkipHost(hostname)) {
-      return null;
-    }
-
-    if (options.resolveShorteners !== false &&
-      typeof detection.isShortenerHost === 'function' &&
-      detection.isShortenerHost(hostname)) {
-      finalHref = await resolveShortLink(href);
-    }
-
     const result = detection.analyzeLink({
-      href: finalHref,
-      resolvedFrom: finalHref !== href ? href : '',
+      href,
       linkText: String(anchor.innerText || anchor.textContent || '').trim(),
       contextText: linkContext(anchor),
       ...linkProtectionContext()
     });
 
+    if (!result.globallyBlocked && !result.download && shouldSkipHost(hostname)) return null;
+    // Never contact a tracking or one-time URL simply because someone hovered.
+    if (!result.suspicious && detection.isShortenerHost(hostname)) {
+      return { suspicious: true, shortened: true, hostname, href, score: 0,
+        reasons: ['this address hides the destination'] };
+    }
     if (!result.suspicious) {
       return null;
     }
 
-    return { ...result, href: finalHref, originalHref: href };
+    return { ...result, href };
   }
 
   function hideOverlay() {
@@ -306,8 +277,8 @@
     tip.setAttribute('role', 'tooltip');
 
     const lead = document.createElement('span');
-    lead.textContent = result.originalHref && result.originalHref !== result.href
-      ? 'Grandma Guard: short link redirects to a suspicious site'
+    lead.textContent = result.shortened
+      ? 'Grandma Guard: hidden destination'
       : 'Grandma Guard: suspicious link';
 
     const host = document.createElement('span');
@@ -324,12 +295,6 @@
   function openAllowedLink(href, target) {
     hideOverlay();
     hideHoverTip();
-    allowedLinks.add(href);
-    if (pendingPasteHref === href) {
-      pendingPasteHref = '';
-      window.open(href, '_blank', 'noopener,noreferrer');
-      return;
-    }
     if (target === '_blank') {
       window.open(href, '_blank', 'noopener,noreferrer');
       return;
@@ -359,11 +324,13 @@
     card.className = 'gg-link-card';
 
     const title = document.createElement('strong');
-    title.textContent = 'This link looks suspicious';
+    title.textContent = result.download ? 'Pause before downloading' : result.passwordForm ? 'Password submission stopped'
+      : result.shortened ? 'Where does this link go?' : 'This link looks suspicious';
 
     const lead = document.createElement('p');
-    lead.textContent = result.originalHref && result.originalHref !== href
-      ? 'This short link redirects somewhere that does not look trustworthy.'
+    lead.textContent = result.download ? result.download.tip : result.passwordForm ? 'Check the address. Open the official app or website to sign in.'
+      : result.shortened
+      ? 'This shortened link hides the destination. Check with the sender before opening it.'
       : 'Grandma Guard stopped the link before it opened. The destination does not look trustworthy.';
 
     const hostLine = document.createElement('p');
@@ -395,7 +362,10 @@
     blockDomain.setAttribute('data-gg-link-block', '1');
     blockDomain.textContent = 'Block this website';
 
-    actions.append(back, openOnce, blockDomain);
+    actions.append(back);
+    if (result.download) openOnce.textContent = 'Continue to download';
+    if (!result.passwordForm && !result.globallyBlocked) actions.append(openOnce);
+    actions.append(blockDomain);
     if (globalThis.GrandmaGuardFalsePositiveReport) {
       globalThis.GrandmaGuardFalsePositiveReport.appendSuggestButton(actions, {
         type: 'website',
@@ -407,13 +377,14 @@
     overlay.append(card);
 
     overlay.addEventListener('click', (event) => {
+      if (!event.isTrusted) return;
       const target = event.target;
       if (target?.getAttribute?.('data-gg-link-back') === '1') {
         hideOverlay();
         return;
       }
       if (target?.getAttribute?.('data-gg-link-open') === '1') {
-        openAllowedLink(href, anchor.target);
+        if (!result.passwordForm && !result.globallyBlocked) openAllowedLink(href, result.paste ? '_blank' : anchor.target);
       }
       if (target?.getAttribute?.('data-gg-link-block') === '1') {
         extensionApi.runtime.sendMessage({
@@ -424,11 +395,20 @@
       }
     });
 
+    overlay.setAttribute('aria-label', title.textContent);
+    overlay.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { hideOverlay(); anchor.focus?.(); }
+      if (event.key === 'Tab') {
+        const buttons = [...actions.querySelectorAll('button:not([disabled])')];
+        if (event.shiftKey && event.target === buttons[0]) { event.preventDefault(); buttons.at(-1).focus(); }
+        if (!event.shiftKey && event.target === buttons.at(-1)) { event.preventDefault(); buttons[0].focus(); }
+      }
+    });
     document.documentElement.append(overlay);
+    back.focus();
 
     extensionApi.runtime.sendMessage({
       type: 'link-warned',
-      href,
       hostname: hostname.toLowerCase(),
       score: result.score || 0,
       reasons: result.reasons || []
@@ -481,7 +461,7 @@
     document.documentElement.append(overlay);
   }
 
-  async function handleLinkClick(event) {
+  function handleLinkClick(event) {
     const anchor = event.target?.closest?.('a[href]');
     if (!anchor || event.defaultPrevented) {
       return;
@@ -515,13 +495,8 @@
       return;
     }
 
-    const href = parseHttpHref(rawHref);
-    if (!href || allowedLinks.has(href)) {
-      return;
-    }
-
-    await refreshLinkSettings();
-    const result = await analyzeAnchorLink(anchor);
+    // Cancel during dispatch using the settings maintained by storage.onChanged.
+    const result = analyzeAnchorLink(anchor);
     if (!result) {
       return;
     }
@@ -531,7 +506,7 @@
     showLinkWarning(anchor, result.href, result);
   }
 
-  async function handleLinkHover(event) {
+  function handleLinkHover(event) {
     const anchor = event.target?.closest?.('a[href]');
     if (!anchor) {
       if (hoverAnchor && !hoverAnchor.matches(':hover')) {
@@ -550,10 +525,9 @@
       clearTimeout(hoverTimer);
     }
 
-    hoverTimer = setTimeout(async () => {
+    hoverTimer = setTimeout(() => {
       hoverTimer = null;
-      await refreshLinkSettings();
-      const result = await analyzeAnchorLink(anchor);
+      const result = analyzeAnchorLink(anchor);
       if (!result || !anchor.matches(':hover')) {
         return;
       }
@@ -561,10 +535,10 @@
     }, 350);
   }
 
-  function formActionHost(form) {
-    const action = String(form.getAttribute('action') || location.href).trim();
+  function formActionHost(form, submitter) {
+    const action = submitter?.getAttribute('formaction') ?? form.getAttribute('action');
     try {
-      return new URL(action, location.href).hostname.toLowerCase();
+      return new URL(action || location.href, document.baseURI).hostname.toLowerCase();
     } catch {
       return location.hostname.toLowerCase();
     }
@@ -575,7 +549,7 @@
     return /\b(?:amazon|paypal|apple|microsoft|google|netflix|chase|wells\s*fargo|bank\s+of\s+america|citibank)\b/i.test(text);
   }
 
-  async function handleFormSubmit(event) {
+  function handleFormSubmit(event) {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) {
       return;
@@ -586,8 +560,7 @@
       return;
     }
 
-    await refreshLinkSettings();
-    const actionHost = formActionHost(form);
+    const actionHost = formActionHost(form, event.submitter);
     if (shouldSkipHost(actionHost)) {
       return;
     }
@@ -602,17 +575,18 @@
     event.stopPropagation();
     showLinkWarning(form, `https://${actionHost}/`, {
       suspicious: true,
+      passwordForm: true,
       score: host.score + 4,
       hostname: actionHost,
       href: `https://${actionHost}/`,
       reasons: [
-        'shows a password form on an unofficial site that mentions a trusted brand',
+        'sends a password to a suspicious website address',
         ...host.reasons
       ].slice(0, 6)
     });
   }
 
-  async function handlePaste(event) {
+  function handlePaste(event) {
     const text = String(event.clipboardData?.getData('text') || '').trim();
     if (!/^https?:\/\//i.test(text)) {
       return;
@@ -622,7 +596,6 @@
       return;
     }
 
-    await refreshLinkSettings();
     let hostname = '';
     try {
       hostname = new URL(text).hostname.toLowerCase();
@@ -645,15 +618,14 @@
 
     event.preventDefault();
     event.stopPropagation();
-    pendingPasteHref = text;
-    showLinkWarning(target, text, result);
+    showLinkWarning(target, text, { ...result, paste: true });
   }
 
   function boundedPasteContext(target) {
     let node = target;
     const parts = [];
     for (let depth = 0; depth < 4 && node; depth += 1) {
-      parts.push(String(node.innerText || node.textContent || node.value || '').slice(0, 400));
+      parts.push(String(node.innerText || node.textContent || '').slice(0, 400));
       node = node.parentElement;
     }
     return parts.join('\n').slice(0, 1200);

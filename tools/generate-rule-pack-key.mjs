@@ -12,9 +12,8 @@ const privateKeyPath = path.join(projectRoot, '.rule-pack-private.pem');
 const publicKeyPath = path.join(projectRoot, 'data', 'rule-pack-public.pem');
 const publicRawPath = path.join(projectRoot, 'data', 'rule-pack-public.key');
 
-if (fs.existsSync(privateKeyPath)) {
-  console.error(`Private key already exists at ${privateKeyPath}`);
-  console.error('Delete it first only if you intend to rotate keys.');
+if ([privateKeyPath, publicKeyPath, publicRawPath].some(file => fs.existsSync(file))) {
+  console.error('Key material already exists. Restore the signing key from backup or plan a coordinated rotation.');
   process.exit(1);
 }
 

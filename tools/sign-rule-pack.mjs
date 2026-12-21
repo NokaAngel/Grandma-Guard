@@ -1,3 +1,4 @@
+import { createPublicKey } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,12 +21,16 @@ if (!fs.existsSync(sourcePath)) {
 
 if (!fs.existsSync(keyFile)) {
   console.error(`Missing private key at ${keyFile}`);
-  console.error('Run: node tools/generate-rule-pack-key.mjs');
+  console.error('Restore the existing signing key or set RULE_PACK_SIGNING_KEY_FILE.');
   process.exit(1);
 }
 
 const payload = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
 const privateKey = loadPrivateKeyFromFile(keyFile);
+const expected = createPublicKey(fs.readFileSync(path.join(projectRoot, 'data', 'rule-pack-public.pem')));
+if (!createPublicKey(privateKey).equals(expected)) {
+  throw new Error('Signing key does not match the published public key. Source left unchanged.');
+}
 const signed = signRulePackPayload(payload, privateKey);
 
 fs.writeFileSync(sourcePath, `${JSON.stringify(signed, null, 2)}\n`, 'utf8');

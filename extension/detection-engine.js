@@ -735,6 +735,8 @@
       };
     }
 
+    const download = analyzeDownload(href, linkText + ' ' + contextText);
+    if (download) return { suspicious: true, hostname, href, score: 8, reasons: [download.reason], download };
     if (isOfficialHost(hostname) || isMailHost(hostname)) {
       return {
         suspicious: false,
@@ -929,6 +931,7 @@
       shoppingModeEnabled: Boolean(state.shoppingModeEnabled),
       autoAfterScamOnContinue: state.autoAfterScamOnContinue !== false,
       remoteRulePackEnabled: state.remoteRulePackEnabled !== false,
+      localSafetyEnabled: state.localSafetyEnabled !== false,
       afterScamUntil: Number(state.afterScamUntil) || 0,
       trustedHosts: Array.isArray(state.trustedHosts) ? state.trustedHosts.slice().sort() : [],
       blockedHosts: Array.isArray(state.blockedHosts) ? state.blockedHosts.slice().sort() : [],
@@ -959,6 +962,9 @@
     }
     if (typeof payload.remoteRulePackEnabled === 'boolean') {
       next.remoteRulePackEnabled = payload.remoteRulePackEnabled;
+    }
+    if (typeof payload.localSafetyEnabled === 'boolean') {
+      next.localSafetyEnabled = payload.localSafetyEnabled;
     }
     if (Number.isFinite(Number(payload.afterScamUntil))) {
       next.afterScamUntil = Number(payload.afterScamUntil);
@@ -1015,6 +1021,9 @@
   }
 
   function pickEmailScamTip(kind, reasons) {
+    if (Object.hasOwn(requestTips, kind)) return requestTips[kind];
+    if (kind === 'code-request') return 'Keep your sign-in code private. Open the official app yourself to check your account.';
+    if (kind === 'money-transfer') return 'Stop before moving money. Call your bank using the number on your card.';
     const text = `${kind}\n${Array.isArray(reasons) ? reasons.join(' ') : ''}`.toLowerCase();
     if (kind === 'link' || /suspicious link/.test(text)) {
       return 'Do not click links inside this email. If you need to check an account, open the app or type the address yourself.';
@@ -1529,6 +1538,62 @@
       .trim();
   }
 
+  const requestTips = {
+    'remote-access': 'Someone could control your device. End unexpected calls and contact support through an address you already know.',
+    'refund-call': 'Do not call the number in the message. Check your purchases in the official app.',
+    'government-pressure': 'Do not pay under threat. Look up the agency independently.',
+    'job-payment': 'Pause before depositing a check or buying equipment. Confirm the job through the employer’s own website.',
+    'secret-payment': 'Pause the payment and speak to someone you trust outside this conversation.',
+    'wallet-recovery': 'Keep your recovery phrase private. Do not enter it in a link someone sent you.',
+    'gift-code': 'Do not send a gift card number, PIN or photo. Contact the person another way.',
+    'crypto-promise': 'Pause before transferring funds. A guaranteed investment return is a warning sign.',
+    'delivery-fee': 'Use your original order or the carrier’s app to check delivery. Avoid payment links in messages.'
+  };
+
+  function analyzeRequest(value) {
+    const text = String(value || '').slice(0, 20000).normalize('NFKC')
+      .replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/\s+/g, ' ').toLowerCase();
+    const hit = (kind, reason) => ({ kind, reason, tip: requestTips[kind] });
+    const action = /\b(?:install|download|run|open|launch|connect to)\b.{0,65}\b(?:screenconnect|connectwise control|anydesk|teamviewer|quick assist|rustdesk|ultraviewer|remote desktop|remote support)\b/;
+    const pressure = /\b(?:refund|bank account|fraud department|unauthorized charge|security alert|infected|stay on the (?:line|phone)|do not hang up|unlock your account|cancel (?:your |the )?(?:charge|payment|subscription))\b/;
+    if (action.test(text) && pressure.test(text)) return hit('remote-access', 'combines a remote access request with financial or security pressure');
+    if (/\b(?:irs|social security|fbi|sheriff|tax authority)\b/.test(text) && /\b(?:arrest|warrant|jail|deportation)\b/.test(text) && /\b(?:pay now|payment today|pay immediately|bitcoin|gift cards?|wire transfer)\b/.test(text))
+      return hit('government-pressure', 'threatens legal action to demand immediate payment');
+    if (/\b(?:auto.?renew(?:ed|al)?|invoice|subscription|charged)\b/.test(text) && /\b(?:call|dial|contact)\b.{0,90}\b(?:cancel|dispute|refund)\b/.test(text) && /(?:\d[\s().+-]*){10,15}/.test(text))
+      return hit('refund-call', 'directs you to call about a charge or refund');
+    if (/\b(?:job offer|work from home|hired|new hire|onboarding)\b/.test(text) && /\b(?:deposit|cash)\b.{0,36}\bcheck\b/.test(text) && /\b(?:equipment|supplies|vendor|send back)\b/.test(text))
+      return hit('job-payment', 'asks a new employee to spend money from a check');
+    if (/\b(?:keep (?:this|it) (?:a secret|between us)|do not tell anyone|don.t tell (?:your family|the bank|anyone))\b/.test(text) && /\b(?:wire|send|transfer|buy)\b.{0,45}(?:money|funds|gift cards?|bitcoin|\$\d)/.test(text))
+      return hit('secret-payment', 'asks you to keep a payment secret');
+    if (/(?<!\b(?:never|do not|don.t) )\b(?:send|share|provide|enter|confirm|verify)\b.{0,35}\b(?:seed|recovery|secret backup) phrase\b/.test(text))
+      return hit('wallet-recovery', 'asks for a private wallet recovery phrase');
+    if (/(?<!\b(?:never|do not|don.t) )\b(?:send|text|read|email|share)\b.{0,55}\bgift card\b.{0,24}\b(?:codes?|pins?|numbers?|photos?)\b/.test(text))
+      return hit('gift-code', 'asks for gift card details');
+    if (/\b(?:crypto|bitcoin|usdt|ethereum)\b/.test(text) && /\bguaranteed (?:daily |weekly |monthly )?(?:\d+% )?(?:returns?|profits?)\b/.test(text) && /\b(?:deposit|invest|send|transfer)\b/.test(text))
+      return hit('crypto-promise', 'promises guaranteed returns for a cryptocurrency investment');
+    if (/\b(?:usps|fedex|ups|dhl)\b/.test(text) && /\b(?:redelivery|delivery failed|package (?:is )?on hold)\b/.test(text) && /\b(?:pay|settle)\b.{0,32}(?:fee|\$\d)/.test(text))
+      return hit('delivery-fee', 'requests payment to release a package');
+    return null;
+  }
+
+  function analyzeDownload(href, context) {
+    let url;
+    try { url = new URL(href); } catch { return null; }
+    if (!/^https?:$/.test(url.protocol)) return null;
+    let path = url.pathname;
+    try { path = decodeURIComponent(path); } catch { /* Inspect the literal path. */ }
+    const file = path.split('/').pop();
+    const executable = /\.(?:exe|msi|msix|scr|bat|cmd|ps1|vbs|hta|dmg|pkg|apk)$/i.test(file);
+    if (executable && /\.(?:pdf|docx?|jpg|png|xlsx?)\s*\./i.test(file))
+      return { kind: 'disguised', reason: 'the filename looks like a document but ends in a program extension', tip: 'This download is a program. Check with the sender before opening it.' };
+    if ((executable || /\/(?:download|install)(?:\/|$)/i.test(path)) &&
+        /(?:screenconnect|connectwise|anydesk|teamviewer|rustdesk|ultraviewer|quick[- ]?assist)/i.test(url.hostname + path + ' ' + context))
+      return { kind: 'remote-access', reason: 'this link appears to install remote access software', tip: requestTips['remote-access'] };
+    if (executable && /\b(?:view (?:the |your )?(?:document|invoice)|security verification|urgent browser update|claim (?:a |your )?refund)\b/i.test(context))
+      return { kind: 'installer', reason: 'a program download is presented as a document, refund or verification step', tip: 'Close this prompt and check the request independently.' };
+    return null;
+  }
+
   function analyzeEmailMessage(input) {
     const sender = cleanMailAnalysisField(input?.sender);
     const subject = cleanMailAnalysisField(input?.subject);
@@ -1557,7 +1622,22 @@
       subject,
       fromAddress: fromAddress || extractEmailAddress(sender)
     }, input?.safePatterns);
-    if (safeMatch.safe) {
+    // A familiar sender can still send a dangerous new request.
+    const request = [subject, snippet, bodyText].join('\n').slice(0, 20000)
+      .normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/\s+/g, ' ').toLowerCase();
+    const codeRequest = /(?<!\b(?:never|don't|do not|won't|will not|not to) )\b(?:send|tell|give|read|share|forward|text) (?:to )?(?:me|us|our agent) (?:your |the |that )?(?:(?:one[- ]time|verification|login|security|authentication|six[- ]digit|6[- ]digit) (?:pass)?code|otp)\b/.test(request);
+    const moneyRequest = /(?<!\b(?:never|don't|do not|not to) )\b(?:transfer|move|send|wire) (?:all (?:of )?)?(?:your |the )?(?:money|funds|savings|balance) (?:to|into) (?:a |the |our |your )?(?:new )?(?:safe|secure|protected|holding) account\b/.test(request);
+    const requestRisk = analyzeRequest(request);
+    const urgentKind = requestRisk?.kind || (codeRequest ? 'code-request' : moneyRequest ? 'money-transfer' : '');
+    const links = Array.isArray(input.links) ? input.links : [];
+    const checkLinks = () => analyzeEmailLinks(links, {
+      protectionLevel: input.protectionLevel,
+      afterScamUntil: input.afterScamUntil,
+      shoppingModeEnabled: input.shoppingModeEnabled,
+      learnedBadLinkHosts: input.learnedBadLinkHosts
+    });
+    const safeSenderLinks = safeMatch.safe && links.length ? checkLinks() : null;
+    if (safeMatch.safe && !urgentKind && !safeSenderLinks?.suspicious) {
       return {
         suspicious: false,
         score: 0,
@@ -1793,16 +1873,16 @@
       kind = kind === 'clean' ? 'learned' : kind;
     }
 
-    const links = Array.isArray(input.links) ? input.links : [];
+    if (urgentKind) {
+      kind = urgentKind;
+      score = Math.max(score, 8);
+      reasons.unshift(requestRisk?.reason || (codeRequest ? 'asks you to share a private sign-in code'
+        : 'asks you to move money to a so-called safe account'));
+    }
     let linkOnlySuspicious = false;
     let linkHostname = '';
-    if (links.length > 0 && score < (String(input.protectionLevel || 'standard') === 'careful' ? 5 : 6)) {
-      const linkResult = analyzeEmailLinks(links, {
-        protectionLevel: input.protectionLevel,
-        afterScamUntil: input.afterScamUntil,
-        shoppingModeEnabled: input.shoppingModeEnabled,
-        learnedBadLinkHosts: input.learnedBadLinkHosts
-      });
+    if (links.length && !urgentKind && (safeSenderLinks || score < (input.protectionLevel === 'careful' ? 5 : 6))) {
+      const linkResult = safeSenderLinks || checkLinks();
       if (linkResult.suspicious) {
         linkOnlySuspicious = true;
         linkHostname = linkResult.hostname || '';
@@ -2153,6 +2233,8 @@
 
   return {
     analyze,
+    analyzeRequest,
+    analyzeDownload,
     analyzeHostname,
     analyzeLink,
     analyzeEmailLinks,

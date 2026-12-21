@@ -79,3 +79,10 @@ document.getElementById('popupAfterScam').addEventListener('click', async () => 
 });
 
 loadPopup();
+
+for (const [id, section] of [['popupSafety', 'check'], ['popupRecovery', 'recover']]) {
+  document.getElementById(id).addEventListener('click', () => {
+    extensionApi.tabs.create({ url: extensionApi.runtime.getURL('safety.html') + '#' + section });
+    window.close();
+  });
+}

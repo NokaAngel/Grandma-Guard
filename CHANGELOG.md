@@ -2,6 +2,16 @@
 
 All notable changes to Grandma Guard are documented in this file.
 
+## 2.3.0 - Local development build (not published)
+
+- Added local ClickFix warnings for combined fake-verification and paste-and-execute instructions, excluding article/code examples and editable fields.
+- Added targeted plain-text copy protection for selected links, common payment addresses, and commands. Stops later copy-event handlers; does not intercept every clipboard API or protect against OS malware.
+- Added an Options toggle for clipboard/verification safety, included in settings export/import.
+- Added bundled and dynamic browser network rules for reviewed signed host/path indicators; warning-only domains remain unblocked.
+- Added the declarativeNetRequest permission. No clipboard-read or clipboard-write permissions, telemetry, or URL reputation queries.
+- Fixed signed remote packs being normalized before caching, which could invalidate subsequent signature verification.
+- Added local unit and Chromium integration tests; no real threat pages or OS clipboard operations are used by those tests.
+
 ## 2.2.0 - 2026-10-28
 
 This release improves compatibility with legitimate websites and adds signed global threat rules for fast protection against reviewed malicious domains and rotating campaign URLs.

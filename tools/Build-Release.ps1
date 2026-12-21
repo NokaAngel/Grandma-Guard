@@ -206,6 +206,8 @@ foreach ($definition in $selectedBrowserDefinitions) {
 }
 
 & (Join-Path $PSScriptRoot "Sync-RulePacks.ps1") -NodeExecutable $NodeExecutable
+& $NodeExecutable (Join-Path $PSScriptRoot "build-network-rules.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Network-rule generation failed." }
 
 $javascriptFiles = Get-ChildItem `
   -LiteralPath $extensionRoot `
@@ -229,6 +231,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $textExtensions = @(".js", ".html", ".css", ".json", ".md", ".ps1", ".mjs")
+& $NodeExecutable (Join-Path $projectRoot "tests\link-guard.test.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Link cancellation tests failed." }
+
+& $NodeExecutable (Join-Path $projectRoot "tests\local-safety.test.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Local safety tests failed." }
 Get-ChildItem -LiteralPath $projectRoot -Recurse -File |
   Where-Object {
     $_.Extension -in $textExtensions -and

@@ -2393,7 +2393,6 @@
       protectionLevel,
       afterScamUntil,
       shoppingModeEnabled,
-      shoppingModeEnabled,
       learnedBadLinkHosts,
       learnedPatterns: localLearningEnabled ? learnedPatterns : [],
       safePatterns: localLearningEnabled ? safePatterns : []
