@@ -6,8 +6,10 @@
   function inspect() {
     const text = el('sample').value.trim();
     const output = el('verdict');
+    output.dataset.risk = 'no';
     if (!text) { output.textContent = 'Enter a link or a message first.'; return; }
     const found = new Set();
+    if (/^[a-z][a-z0-9+.-]*:/i.test(text) && !/^https?:\/\//i.test(text)) found.add('Only web links beginning with http or https can be checked.');
     const urls = text.match(/https?:\/\/[^\s<>"']+/gi) || [];
     if (!urls.length && /^(?:[\w-]+\.)+[a-z]{2,}(?:[/?#]\S*)?$/i.test(text)) urls.push('https://' + text);
     for (const href of urls.slice(0, 24)) {
@@ -19,12 +21,15 @@
       } catch { found.add('This address could not be read.'); }
     }
     if (urls.length > 24) found.add('Only the first 24 links were checked.');
+    const pressure = engine.assessPressure(text);
+    if (pressure.points >= 55) found.add('Pressure tactics: ' + pressure.reasons.join(', ') + '.');
     const request = engine.analyzeRequest(text);
     if (request) found.add(request.tip);
     const mail = engine.analyzeEmailMessage({ subject: text.slice(0, 100), bodyText: text });
     if (mail.suspicious) found.add(engine.pickEmailScamTip(mail.kind, mail.reasons));
     if (globalThis.GrandmaGuardLocalSafety.analyzeClickFix(text).warn)
       found.add('Do not run a command to pass a verification check.');
+    output.dataset.risk = found.size ? 'yes' : 'no';
     output.textContent = found.size ? 'Pause and check. ' + [...found].join(' ') :
       'No warning signs detected by these checks. This does not guarantee safety. Verify unexpected requests independently.';
   }
@@ -43,6 +48,10 @@
   el('filter').oninput = render;
   el('inspect').onclick = inspect;
   let revision = 0;
+  el('sample').oninput = () => {
+    revision++;
+    el('verdict').textContent = '';
+  };
   el('clear').onclick = () => {
     revision++;
     el('sample').value = el('qr').value = el('verdict').textContent = '';
@@ -69,6 +78,12 @@
     el('submitReport').hidden = false;
   };
   async function setup() {
+    const params = new URLSearchParams(location.hash.startsWith('#type=') ? location.hash.slice(1) : location.search);
+    if (params.has('type')) {
+      if (location.protocol === 'https:') history.replaceState(null, '', location.pathname);
+      el('category').selectedIndex = params.get('type') === 'email' ? 2 : 1;
+      el('domain').value = (params.get('domain') || params.get('from_domain') || '').slice(0, 253);
+    }
     await packs.initBundledPack();
     if (!packs.bundledVersion()) throw Error('Missing rules');
     el('pack').textContent = 'Verified bundled rules v' + packs.bundledVersion();

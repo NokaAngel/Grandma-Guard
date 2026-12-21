@@ -21,3 +21,12 @@ body{margin:0;background:#f1f6f4;color:#102e3b;font:18px/1.55 system-ui,sans-ser
 #verdict[data-risk="yes"]{background:#fff3e4;border-color:#b54b16;color:#6a290c}
 #matches{font-size:16px;padding-left:20px;max-height:360px;overflow:auto}
 #matches li{padding:7px 0}
+
+#recoveryTools{padding:20px;background:#eef7f2;margin:0 0 26px;border-radius:16px}
+#recoveryTools details{margin-top:16px}
+.gg-center [aria-current]{color:#103740;text-decoration-thickness:3px}
+.gg-center nav{align-items:center}
+.gg-center .gg-card textarea{resize:vertical;min-height:128px}
+.gg-center .gg-card summary{padding-block:4px}
+.gg-center [hidden]{display:none!important}
+@media(max-width:520px){.gg-center nav{gap:8px 18px}.gg-card .gg-row button{flex:1 1 auto}}

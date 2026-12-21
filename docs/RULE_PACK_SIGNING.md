@@ -56,3 +56,7 @@ The development branch retains verified pack 2. Review roblox.com, minecraft.net
 x.com and brickplanet.com individually before granting any exceptions. Consider
 user-generated content and subdomains. Keep any approved changes in a newly
 versioned, signed pack.
+
+## Offline review
+
+Open `tools/review-rules.html` in a browser from a complete checkout. It verifies the bundled rule pack, allows individual additions and removals, checks trust conflicts and exports unsigned drafts only. Review the exact diff and check that the base version still matches the published pack. A signed release still requires the separate signing workflow. Keep this tool outside the public website.

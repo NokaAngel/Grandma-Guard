@@ -380,8 +380,11 @@ async function handleMarkHostTrusted(message) {
 
   const state = await extensionApi.storage.local.get({
     trustedHosts: [],
+    blockedHosts: [],
+    strictModeEnabled: false,
     detectionEvents: []
   });
+  if (state.strictModeEnabled || engine?.isBlockedHost(host, state.blockedHosts)) return { ok: false };
   const trustedHosts = Array.isArray(state.trustedHosts) ? state.trustedHosts.slice() : [];
   if (!trustedHosts.includes(host)) {
     trustedHosts.push(host);
@@ -523,6 +526,11 @@ async function handleEmailSuspicion(message, sender) {
 }
 
 extensionApi.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === 'open-release-notes' && sender.id === extensionApi.runtime.id) {
+    extensionApi.tabs.create({ url: extensionApi.runtime.getURL('options.html') + '#updates' })
+      .then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
+    return true;
+  }
   if (message?.type === 'continue-scareware') {
     handleContinue(message, sender)
       .then(sendResponse)

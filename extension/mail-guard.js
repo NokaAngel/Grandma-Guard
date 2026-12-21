@@ -2178,7 +2178,7 @@
     noticeText.append(
       noticeStrong,
       document.createTextNode(
-        ' adds link hover warnings, short-link checks, weekly summaries, strict mode, family blocklist, and backup/restore. Review the updated '
+        ' includes improvements from 2.2.0 through 2.5.0 for suspicious links, downloads, email and recovery. Read our '
       ),
       privacyLink,
       document.createTextNode('.')
@@ -2190,7 +2190,13 @@
     ackButton.type = 'button';
     ackButton.setAttribute('data-gg-version-ack', '1');
     ackButton.textContent = 'Got it';
-    noticeActions.append(ackButton);
+    const changes = document.createElement('button');
+    changes.type = 'button';
+    changes.textContent = "What's new";
+    changes.addEventListener('click', event => {
+      if (event.isTrusted) extensionApi.runtime.sendMessage({ type: 'open-release-notes' }).catch(() => {});
+    });
+    noticeActions.append(changes, ackButton);
     notice.append(noticeText, noticeActions);
 
     notice.addEventListener('click', async (event) => {
@@ -2650,6 +2656,19 @@
       });
     });
   }
+
+  // A manual scan returns advice only. Never send the email or its links to the popup.
+  extensionApi.runtime.onMessage.addListener((message, sender, respond) => {
+    if (message?.type !== 'scan-visible-email' || sender.id !== extensionApi.runtime.id) return;
+    const open = resolveOpenMessage();
+    if (!open) { respond({ available: false }); return; }
+    const result = detection.analyzeEmailMessage({ ...withLearning(open), safePatterns: [] });
+    respond({
+      available: true,
+      suspicious: result.suspicious,
+      advice: result.suspicious ? detection.pickEmailScamTip(result.kind, result.reasons) : ''
+    });
+  });
 
   function scheduleScan() {
     if (applyingMarks || scanInFlight) {

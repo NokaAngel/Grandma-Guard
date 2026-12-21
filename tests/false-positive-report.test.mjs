@@ -22,11 +22,11 @@ const websiteWebUrl = buildWebReportUrl({
   extensionVersion: "2.1.2",
   reasons: ["Uses scareware wording", "Low article depth"]
 });
-assert.match(websiteWebUrl, /^https:\/\/grandmaguard\.nokaangel\.dev\/report\?/);
+assert.match(websiteWebUrl, /^https:\/\/grandmaguard\.nokaangel\.dev\/report\/#/);
 assert.match(websiteWebUrl, /type=website/);
 assert.match(websiteWebUrl, /domain=help\.walmart\.com/);
-assert.match(websiteWebUrl, /version=2\.1\.2/);
-assert.match(websiteWebUrl, /reasons=/);
+assert.equal(new URL(websiteWebUrl).search, "");
+assert.doesNotMatch(websiteWebUrl, /reasons=|note=|version=/);
 assert.equal(buildReportUrl({ domain: "example.com" }), buildWebReportUrl({ domain: "example.com" }));
 
 const websiteGithubUrl = buildGitHubReportUrl({
@@ -46,6 +46,6 @@ const emailWebUrl = buildWebReportUrl({
 });
 assert.match(emailWebUrl, /type=email/);
 assert.match(emailWebUrl, /idscan\.net/);
-assert.match(emailWebUrl, /mail\.google\.com/);
+assert.doesNotMatch(emailWebUrl, /mail\.google\.com|noreply/);
 
 console.log("false-positive-report tests passed");

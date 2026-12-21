@@ -2,6 +2,30 @@
 
 All notable changes to Grandma Guard are documented in this file.
 
+## 2.5.0 - Development preview
+
+### Family support and recovery
+
+- Scan the open message from the popup in supported webmail. The popup shows advice without receiving the email body.
+- Spot pressure to send money, stay on the phone or keep a transfer secret. New checks also cover fake toll notices and misleading notification prompts.
+- Find protection, website lists, family tools, email privacy, activity and backup in six settings sections. The Grandma preset now keeps your email learning choice.
+- Save an optional trusted contact on this device. Recovery help shows their number without contacting them automatically. Settings backups exclude the contact.
+- Turn on 48-hour extra protection from recovery help. Flagged download warnings hide the continue button while it is active. Strict mode and family blocks prevent trusting a site from its warning screen.
+- Download a private activity summary with the last 48 hours of recorded times, hostnames and actions.
+- Preview reports using just the domain and category. Opening a GitHub draft shares those fields with GitHub. Submitted issues are public. Private support remains available separately.
+- The website preview adds a redesigned homepage and pages for private checks, recovery, scam examples, rule search and reporting. Maintainers can prepare unsigned rule changes offline.
+
+## 2.4.0 - Development build
+
+### Safety center and download warnings
+
+- Check a link or message locally without visiting the address. On supported browsers, read a QR code from a PNG or JPEG image.
+- Open recovery steps, browse common scam examples, search reviewed warnings and blocks, or preview a public GitHub report from the safety center.
+- Use the popup shortcuts to open the checker or get help after a suspected scam.
+- Recognize remote access requests, fake refund calls, government threats, fake job checks, secret payments, wallet recovery requests, gift card codes, guaranteed crypto returns and delivery fees.
+- Pause before opening links to remote access installers, programs disguised as documents and downloads presented as verification or refund steps. These checks cover links, not every browser download.
+- Keep warnings for dangerous requests from familiar senders. Reviewed blocks and risky download checks take priority over ordinary trusted-site exceptions.
+
 ## 2.3.0 - Local development build (not published)
 
 - Added local ClickFix warnings for combined fake-verification and paste-and-execute instructions, excluding article/code examples and editable fields.
@@ -11,6 +35,11 @@ All notable changes to Grandma Guard are documented in this file.
 - Added the declarativeNetRequest permission. No clipboard-read or clipboard-write permissions, telemetry, or URL reputation queries.
 - Fixed signed remote packs being normalized before caching, which could invalidate subsequent signature verification.
 - Added local unit and Chromium integration tests; no real threat pages or OS clipboard operations are used by those tests.
+
+- Stop suspicious clicks, pasted links and password submissions before the browser acts. Check the destination set by the submit button, too.
+- Warn when a short link hides its destination without visiting it on hover. Opening a link once no longer makes it a permanent exception.
+- Check for suspicious links, requests for sign-in codes and instructions to move money to a so-called safe account even after a previous message was marked safe.
+- Keep downloaded rules in their signed form so they can be verified again. Manual refreshes reject older cached versions. Signing tools check for mismatched keys and accidental replacement.
 
 ## 2.2.0 - 2026-10-28
 

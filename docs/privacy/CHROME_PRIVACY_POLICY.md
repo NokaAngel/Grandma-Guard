@@ -47,7 +47,7 @@ When turned off, Grandma Guard continues using the bundled domain list included 
 
 ## Optional false-positive reports
 
-After a blocked page, suspicious link warning, or **Not a scam** action in webmail, Grandma Guard may offer **Report false positive**. If you choose it, your browser opens a simple report form at https://grandmaguard.nokaangel.dev/report that can pre-fill the report type, hostname or sender domain, mail provider host for email reports, extension version, and the short detection reasons Grandma Guard already showed you. Submitting opens the private support form at https://nokaangel.dev/support?project=grandmaguard. **GitHub (advanced)** is optional for public GitHub issues.
+The private checker examines text and supported QR images on your device. Your optional trusted contact stays in local extension storage and is excluded from settings backups. Downloaded activity reports contain timestamps, hostnames and actions. Keep these files private. The extension opens the report page with a category and domain in a URL fragment. Opening a GitHub draft shares those two fields with GitHub. Submitted issues are public. Private support is available separately.
 
 Grandma Guard does not automatically send email bodies, page text, passwords, browsing history, or detection history. You can edit or cancel before submitting.
 
@@ -57,7 +57,7 @@ Grandma Guard does not transmit website content, browsing activity, email conten
 
 Grandma Guard has no developer-operated server, account system, advertising, analytics, telemetry, or remote executable code.
 
-The only optional network requests related to protection are the public signed GitHub domain rule pack described above and, if you choose **Report false positive**, opening the Grandma Guard report or support pages in your browser. Neither sends user content automatically unless you submit a report form.
+Optional connections include signed list updates and user-initiated reporting, support and GitHub pages. Neither sends user content automatically unless you submit a report form.
 
 No user information is sold, shared, rented, or used for advertising, credit decisions, or purposes unrelated to the extension's visible protection features. The developer cannot access information stored locally inside the user's browser.
 
@@ -85,7 +85,7 @@ Removing the extension also removes its browser-local storage according to Chrom
 
 All Grandma Guard scam-detection logic is included with the extension and runs locally. Grandma Guard does not transmit website content, email content, browsing history, or analytics to the developer.
 
-The only optional network requests related to protection are the public signed GitHub domain rule pack described above and, if you choose **Report false positive**, opening the Grandma Guard report or support pages in your browser. Before applying a downloaded pack, Grandma Guard verifies an Ed25519 signature using a public key embedded in the extension. Tampered or unsigned remote packs are rejected.
+Optional connections include signed list updates and user-initiated reporting, support and GitHub pages. Before applying a downloaded pack, Grandma Guard verifies an Ed25519 signature using a public key embedded in the extension. Tampered or unsigned remote packs are rejected.
 
 ## Changes
 

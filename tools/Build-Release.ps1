@@ -236,7 +236,11 @@ if ($LASTEXITCODE -ne 0) { throw "Link cancellation tests failed." }
 
 & $NodeExecutable (Join-Path $projectRoot "tests\local-safety.test.mjs")
 if ($LASTEXITCODE -ne 0) { throw "Local safety tests failed." }
-Get-ChildItem -LiteralPath $projectRoot -Recurse -File |
+& $NodeExecutable (Join-Path $projectRoot "tests\safety-center.test.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Safety center tests failed." }
+
+# Apply UI text checks to shipped extension files only.
+Get-ChildItem -LiteralPath $extensionRoot -Recurse -File |
   Where-Object {
     $_.Extension -in $textExtensions -and
     -not $_.FullName.StartsWith($stagingRoot)

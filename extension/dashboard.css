@@ -1,0 +1,52 @@
+body.options-page,body.popup-page{background:#eef5f3;color:#11323b;font:16px/1.55 system-ui,sans-serif}
+body.options-page{padding:clamp(14px,4vw,54px)}
+.options-shell{display:grid;grid-template-columns:248px minmax(0,1fr);width:min(1110px,100%);gap:clamp(20px,4vw,54px);align-items:start}
+.settings-nav{position:sticky;top:24px;border-radius:22px;background:#103740;padding:22px 16px;color:white}
+.settings-nav .brand{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:750;letter-spacing:-.5px;margin:0 0 26px}
+.settings-nav a{display:block;padding:12px 14px;border-radius:10px;margin:4px 0;text-decoration:none;color:#e7f3f0;font-weight:600}
+.settings-nav a:hover{background:#22515b}
+.settings-nav [aria-current]{background:#c1f3dc;color:#113c39}
+.settings-nav .hub{margin-top:28px;border:1px solid #64988e;font-size:15px;text-align:center}
+.settings-content{min-width:0;overflow-wrap:anywhere}
+.settings-content header{margin:5px 0 22px}
+.settings-content small{color:#07675c;font-weight:800;letter-spacing:.14em}
+.settings-content h1{font-size:clamp(30px,4vw,42px);letter-spacing:-.045em;line-height:1.25;margin:5px 0}
+.settings-content [hidden]{display:none!important}
+.options-panel,.popup-panel{border:1px solid #d3e4de;border-radius:19px;background:white;box-shadow:0 8px 25px #12393906}
+.options-panel{padding:clamp(17px,3vw,32px)}
+.options-panel h2{letter-spacing:-.025em;color:#133a41}
+.options-panel .options-subtitle{border-top:1px solid #dfeae7;padding-top:22px;margin:26px 0 8px;font-size:19px}
+.options-panel p,.popup-meta{color:#405e60}
+.options-panel .options-meta{font-size:15px;line-height:1.55}
+.options-panel input{accent-color:#07675c}
+.options-panel a{color:#06645d}
+.options-panel .protection-card:has(input:checked){background:#e8f8ef;border-color:#077666}
+#contactForm label{display:block;font-weight:650}
+#contactForm input{display:block;width:100%;font:inherit;padding:12px;border:1px solid #8fa9a4;border-radius:10px;margin:6px 0 18px}
+.options-page button,.popup-page button,.options-page .file-button{border-radius:11px;min-height:46px;font-size:16px}
+.options-page button:not(.secondary),.popup-page button:not(.secondary){background:#07675c;color:white}
+.options-page button.secondary,.popup-page button.secondary{background:#e5f1ec;color:#124d45}
+.options-page button:hover,.popup-page button:hover{filter:brightness(.94)}
+.options-page :focus-visible,.popup-page :focus-visible{outline:3px solid #c77916;outline-offset:3px}
+.popup-page .popup-shell{width:375px;padding:17px}
+.popup-page .popup-header{color:white;background:#103740;padding:16px;border-radius:17px}
+.popup-header strong{font-size:20px}
+.popup-header .popup-meta{color:#ceebe3}
+.popup-page .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.popup-page .summary-card{padding:9px 3px;background:#f1f7f5;text-align:center;border:0}
+.popup-page .summary-card span{font-size:12px;color:#375657}
+.popup-page .summary-card strong{font-size:24px;color:#08675f}
+.popup-page .popup-actions{display:grid;gap:7px}
+#popupRecovery{background:#ffebdd;color:#802e14}
+#popupSettings{background:transparent;text-decoration:underline}
+@media(max-width:780px){.options-shell{display:block}.settings-nav{position:static;margin-bottom:24px}.settings-nav nav{display:flex;flex-wrap:wrap}.settings-nav a{font-size:14px;padding:9px}.settings-nav .brand,.settings-nav .hub{margin:6px 0}.options-panel .options-row{flex-wrap:wrap}}
+
+.popup-actions [hidden]{display:none!important}
+#mailResult{background:#fff4dd;padding:12px;border-radius:12px;color:#60370d;font-size:15px}
+
+.popup-header .updates-link{color:#c1f3dc;font-size:14px;text-underline-offset:3px}
+.settings-content .release-entry{background:white;border:1px solid #d3e4de;border-radius:18px;padding:clamp(18px,3vw,30px);margin-bottom:20px}
+.settings-content .release-meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:#086659;font-size:15px}
+.settings-content .release-entry h2{margin:10px 0 16px;font-size:23px;line-height:1.3}
+.settings-content .release-entry ul{padding-left:20px;margin:0}
+.settings-content .release-entry li+li{margin-top:12px}

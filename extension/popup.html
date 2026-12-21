@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Grandma Guard</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
 </head>
 <body class="popup-page">
   <main class="popup-shell">
@@ -12,7 +13,7 @@
       <img class="popup-logo" src="icons/logo-v2-48.png" alt="">
       <div>
         <strong>Grandma Guard</strong>
-        <p id="popupVersion" class="popup-meta"></p>
+        <p id="popupVersion" class="popup-meta"></p><a class="updates-link" href="options.html#updates" target="_blank" rel="noopener">What's new</a>
       </div>
     </header>
 
@@ -23,9 +24,13 @@
     </section>
 
     <div class="popup-actions">
-      <button id="popupAfterScam" type="button">48-hour extra protection</button>
-      <button id="popupSafety" class="secondary" type="button">Check a link, message or QR code</button>
+
+      <button id="popupSafety" type="button">Check a link, message or QR code</button>
+      <button id="scanMail" class="secondary" type="button" hidden>Scan open email</button>
+      <div id="mailResult" role="status" hidden></div>
       <button id="popupRecovery" class="secondary" type="button">I may have been scammed</button>
+      <button id="popupAfterScam" class="secondary" type="button">Turn on extra protection for 48 hours</button>
+      <button id="popupReport" class="secondary" type="button">Report a site or a mistake</button>
       <button id="popupSettings" class="secondary" type="button">Open settings</button>
     </div>
   </main>

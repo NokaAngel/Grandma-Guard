@@ -6,7 +6,6 @@ const historyStatus = document.getElementById('historyStatus');
 const learnedSummary = document.getElementById('learnedSummary');
 const learningToggle = document.getElementById('localMailLearningEnabled');
 const versionNotice = document.getElementById('versionNotice');
-const versionNoticeText = document.getElementById('versionNoticeText');
 const protectionStandard = document.getElementById('protectionStandard');
 const protectionCareful = document.getElementById('protectionCareful');
 const trustedHostInput = document.getElementById('trustedHostInput');
@@ -466,8 +465,6 @@ async function load() {
 
   if (EXTENSION_VERSION && acknowledgedExtensionVersion !== EXTENSION_VERSION) {
     versionNotice.hidden = false;
-    versionNoticeText.textContent =
-      `Grandma Guard ${EXTENSION_VERSION} can now fetch additive official-domain updates from GitHub while keeping bundled lists offline. No browsing data is sent. Everything else still stays on this device.`;
   } else {
     versionNotice.hidden = true;
   }
@@ -563,12 +560,11 @@ document.getElementById('applyGrandmaPreset').addEventListener('click', async ()
       protectionLevel: 'careful',
       shoppingModeEnabled: true,
       autoAfterScamOnContinue: true,
-      localMailLearningConsent: 'allowed',
-      localMailLearningEnabled: true
+      localSafetyEnabled: true
     };
   await extensionApi.storage.local.set(preset);
   await load();
-  historyStatus.textContent = 'Grandma preset applied on this device.';
+  document.getElementById('presetNotice').textContent = 'Grandma preset applied. Your email learning choice is unchanged.';
 });
 
 autoAfterScamOnContinueToggle.addEventListener('change', async () => {

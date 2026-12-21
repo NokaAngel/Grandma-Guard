@@ -42,7 +42,9 @@ function renderSummary(events, state) {
     parts.push('Shopping mode on');
   }
   if (Number(state.afterScamUntil) > Date.now()) {
-    parts.push('After-scam active');
+    parts.push('Extra protection until ' + new Date(state.afterScamUntil).toLocaleString());
+    document.getElementById('popupAfterScam').disabled = true;
+    document.getElementById('popupAfterScam').textContent = 'Extra protection is on';
   }
   if (state.strictModeEnabled) {
     parts.push('Strict mode on');
@@ -69,20 +71,38 @@ document.getElementById('popupSettings').addEventListener('click', () => {
 document.getElementById('popupAfterScam').addEventListener('click', async () => {
   const button = document.getElementById('popupAfterScam');
   button.disabled = true;
-  const response = await extensionApi.runtime.sendMessage({ type: 'activate-after-scam' });
+  const response = await extensionApi.runtime.sendMessage({ type: 'activate-after-scam' }).catch(() => null);
   if (response?.ok) {
     button.textContent = 'Extra protection is on';
     popupStatus.textContent = `After-scam active until ${new Date(response.afterScamUntil).toLocaleString()}.`;
     return;
   }
+  popupStatus.textContent = 'Could not enable extra protection. Please try again.';
   button.disabled = false;
 });
 
 loadPopup();
 
-for (const [id, section] of [['popupSafety', 'check'], ['popupRecovery', 'recover']]) {
+for (const [id, section] of [['popupSafety', 'check'], ['popupRecovery', 'recover'], ['popupReport', 'report']]) {
   document.getElementById(id).addEventListener('click', () => {
     extensionApi.tabs.create({ url: extensionApi.runtime.getURL('safety.html') + '#' + section });
     window.close();
   });
 }
+
+async function offerMailScan() {
+  const [tab] = await extensionApi.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.url || !detection.isMailHost(new URL(tab.url).hostname)) return;
+  const scan = document.getElementById('scanMail');
+  const result = document.getElementById('mailResult');
+  scan.hidden = false;
+  scan.onclick = async () => {
+    scan.disabled = true;
+    const response = await extensionApi.tabs.sendMessage(tab.id, { type: 'scan-visible-email' }, { frameId: 0 }).catch(() => null);
+    result.hidden = false;
+    result.textContent = !response?.available ? 'Open one message in the reading pane, or use the private checker.' :
+      response.suspicious ? response.advice : 'No warning signs found in the visible message. Verify unexpected requests independently.';
+    scan.disabled = false;
+  };
+}
+offerMailScan().catch(() => {});

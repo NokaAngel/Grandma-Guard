@@ -58,7 +58,7 @@ After a blocked page, suspicious link warning, or **Not a scam** action in webma
 
 https://grandmaguard.nokaangel.dev/report
 
-That page can pre-fill the report type, hostname or sender domain, mail provider host for email reports, extension version, and the short detection reasons Grandma Guard already showed you. When you submit, your browser opens the private Grandma Guard support form at https://nokaangel.dev/support?project=grandmaguard with those details. **GitHub (advanced)** is optional for users who prefer a public GitHub issue.
+The private checker examines text and supported QR images on your device. Your optional trusted contact stays in local extension storage and is excluded from settings backups. Downloaded activity reports contain timestamps, hostnames and actions. Keep these files private. The extension opens the report page with a category and domain in a URL fragment. Opening a GitHub draft shares those two fields with GitHub. Submitted issues are public. Private support is available separately.
 
 Grandma Guard does not automatically send email bodies, page text, passwords, browsing history, or detection history. You can edit or cancel before submitting. Submitting a report is optional and is reviewed manually before any domain is added to the signed official list.
 
@@ -66,7 +66,7 @@ Grandma Guard does not automatically send email bodies, page text, passwords, br
 
 Grandma Guard does not transmit website content, browsing activity, email content, blocked hostnames, exact addresses, detection history, settings, or analytics to the developer or to any third party. It has no developer-operated server, account system, advertising, telemetry, or remote executable code.
 
-The only optional network requests related to protection are the public signed GitHub domain rule pack described above and, if you choose **Report false positive**, opening the Grandma Guard report or support pages in your browser. Neither sends user content automatically unless you submit a report form.
+Optional connections include signed list updates and user-initiated reporting, support and GitHub pages. Neither sends user content automatically unless you submit a report form.
 
 No user data is sold, shared, rented, or used for advertising, credit decisions, or purposes unrelated to the extension's visible protection features. Humans cannot access the locally stored information through the extension developer.
 
@@ -92,7 +92,7 @@ Users can open Grandma Guard from the browser toolbar popup or Options page to v
 
 All scam-detection logic is bundled with the extension and runs locally on the device. Grandma Guard does not transmit website content, email content, browsing history, or analytics to the developer.
 
-The only optional network requests related to protection are the public signed GitHub domain rule pack described above and, if you choose **Report false positive**, opening the Grandma Guard report or support pages in your browser. Before applying a downloaded pack, Grandma Guard verifies an Ed25519 signature using a public key embedded in the extension. Tampered or unsigned remote packs are rejected.
+Optional connections include signed list updates and user-initiated reporting, support and GitHub pages. Before applying a downloaded pack, Grandma Guard verifies an Ed25519 signature using a public key embedded in the extension. Tampered or unsigned remote packs are rejected.
 
 ## Changes
 

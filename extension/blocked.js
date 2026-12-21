@@ -94,6 +94,7 @@ async function loadBlockedPageExtras() {
     });
     if (state.strictModeEnabled) {
       strictModeNote.hidden = false;
+      markSafeButton.hidden = true;
     }
 
     const engine = globalThis.GrandmaGuardDetection;
@@ -105,6 +106,7 @@ async function loadBlockedPageExtras() {
 
     if (engine && typeof engine.isBlockedHost === 'function' &&
       engine.isBlockedHost(hostname, state.blockedHosts || [])) {
+      markSafeButton.hidden = true;
       continueButton.hidden = true;
       strictModeNote.hidden = false;
       strictModeNote.textContent = 'This website is on the family blocklist. Continue is disabled on this device.';

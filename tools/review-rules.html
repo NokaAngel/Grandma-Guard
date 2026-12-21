@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Review rules | Grandma Guard</title><link rel="stylesheet" href="../extension/safety.css"></head>
+<body><main class="gg-center">
+<section class="gg-card">
+<small>MAINTAINER TOOLS / OFFLINE</small>
+<h1>Review domain changes</h1>
+<p id="state" role="status">Checking the bundled signature...</p>
+<label for="query">Find an existing rule</label><input id="query" type="search" autocomplete="off">
+<ul id="matches"></ul>
+</section>
+<section class="gg-card">
+<h2>Propose a change</h2>
+<p>Check the original report and ownership before adding a rule. A domain rule includes subdomains. Use an exact host when a service hosts content for multiple people.</p>
+<label for="field">Rule type</label>
+<select id="field"><option value="blocked_hosts">Block exact host</option><option value="warn_domains">Warn on domain</option><option value="blocked_domains">Block domain</option><option value="official_suffixes">Trust official domain</option></select>
+<label for="host">Public hostname</label><input id="host" maxlength="253" autocomplete="off" placeholder="example.org">
+<div class="gg-row"><button disabled id="add">Stage addition</button><button class="quiet" disabled id="remove">Stage removal</button></div>
+<p id="notice" role="status"></p>
+<h2>Pending changes</h2>
+<ol id="changes"></ol>
+<div class="gg-row"><button disabled id="download">Download unsigned draft</button><button class="quiet" id="reset">Discard draft</button></div>
+<p>Drafts are unsigned. Review the JSON diff against the current source before signing offline. No changes are published here. Never paste a private key into this page.</p>
+</section></main>
+<script src="../extension/rule-packs-data.js"></script><script src="../extension/rule-packs.js"></script><script src="review-rules.js"></script></body></html>

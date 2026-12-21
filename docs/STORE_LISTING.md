@@ -74,7 +74,7 @@ Any future server-assisted diagnostics or data collection would be disclosed bef
 
 ## Reviewer notes
 
-Version 2.2.0 improves compatibility with legitimate telephone and site JavaScript controls and adds signed reviewed threat-list entries for exact hosts and narrow campaign URL patterns. Learning data and settings stay local and can be cleared in Options.
+From 2.2.0 through 2.5.0, Grandma Guard added signed threat rules, clipboard protection, safer downloads, a private checker, email scans and family recovery tools. See the complete version history in Settings under What's new.
 
 The submitted ZIP is already readable unminified source. `tools/Build-Release.ps1 -Browser Firefox` only copies `extension/`, selects `manifest.firefox.json`, validates, and zips. No separate generated-source archive is needed.
 

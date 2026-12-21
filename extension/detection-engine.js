@@ -1046,8 +1046,7 @@
       protectionLevel: 'careful',
       shoppingModeEnabled: true,
       autoAfterScamOnContinue: true,
-      localMailLearningConsent: 'allowed',
-      localMailLearningEnabled: true
+      localSafetyEnabled: true
     };
   }
 
@@ -1538,7 +1537,33 @@
       .trim();
   }
 
+  // Points prioritize warnings, not a probability of fraud. Count a tactic only once.
+  function assessPressure(value) {
+    const text = String(value || '').slice(0, 20000).normalize('NFKC')
+      .replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/\s+/g, ' ').toLowerCase();
+    const rules = [
+      [35, 'asks for a payment', /(?<!\b(?:never|do not|don.t) )\b(?:wire|send|transfer|pay|deposit|buy)\b.{0,36}(?:\$\d|\bmoney\b|\bfunds\b|\bgift cards?\b|\bbitcoin\b|\bcrypto\b)/],
+      [35, 'asks for device access', /(?<!\b(?:never|do not|don.t) )\b(?:install|open|download|run)\b.{0,40}\b(?:anydesk|screenconnect|teamviewer|quick assist|rustdesk|remote support)\b/],
+      [25, 'pressures you to keep a secret', /\b(?:keep (?:it|this) (?:secret|private|between us)|do not tell|don.t tell|without telling)\b/],
+      [25, 'pressures you to stay connected', /\b(?:stay on the (?:line|phone)|do not hang up|don.t hang up|do not call your bank)\b/],
+      [20, 'sets an urgent deadline', /\b(?:right now|immediately|within \d+ minutes|before it.s too late|act now)\b/],
+      [30, 'threatens a penalty or exposure', /\b(?:under arrest|arrest warrant|account will be (?:closed|frozen)|send (?:your|the) (?:photos|pictures|video) to|expose you)\b/]
+    ];
+    let best = { points: 0, reasons: [] };
+    for (let offset = 0; offset < text.length; offset += 400) {
+      const part = text.slice(offset, offset + 800);
+      const hits = rules.filter(rule => rule[2].test(part));
+      if (!hits.some(rule => rule[0] === 35)) continue;
+      const points = Math.min(100, hits.reduce((sum, rule) => sum + rule[0], 0));
+      if (points > best.points) best = { points, reasons: hits.map(rule => rule[1]) };
+    }
+    return best;
+  }
+
   const requestTips = {
+    'coercion': 'Stop and check with someone you trust before paying or granting access.',
+    'notification-trick': 'Choose Block on the notification prompt and close the page.',
+    'toll-fee': 'Check tolls directly through your state toll authority. Avoid links in unexpected messages.',
     'remote-access': 'Someone could control your device. End unexpected calls and contact support through an address you already know.',
     'refund-call': 'Do not call the number in the message. Check your purchases in the official app.',
     'government-pressure': 'Do not pay under threat. Look up the agency independently.',
@@ -1554,8 +1579,12 @@
     const text = String(value || '').slice(0, 20000).normalize('NFKC')
       .replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/\s+/g, ' ').toLowerCase();
     const hit = (kind, reason) => ({ kind, reason, tip: requestTips[kind] });
+    if (/(?<!\b(?:never|do not|don.t) )\b(?:click|tap|press) ["']?allow\b.{0,80}\b(?:not a robot|verify you are human|prove you are human|start the download|watch the video)\b/.test(text))
+      return hit('notification-trick', 'asks for notifications to complete an unrelated task');
+    if (/\b(?:unpaid toll|outstanding toll|toll violation|ez-?pass|sunpass)\b/.test(text) && /\b(?:pay now|final notice|late fee|penalties|suspension)\b/.test(text) && /https?:\/\//.test(text))
+      return hit('toll-fee', 'pressures you to pay a toll through a link');
     const action = /\b(?:install|download|run|open|launch|connect to)\b.{0,65}\b(?:screenconnect|connectwise control|anydesk|teamviewer|quick assist|rustdesk|ultraviewer|remote desktop|remote support)\b/;
-    const pressure = /\b(?:refund|bank account|fraud department|unauthorized charge|security alert|infected|stay on the (?:line|phone)|do not hang up|unlock your account|cancel (?:your |the )?(?:charge|payment|subscription))\b/;
+    const pressure = /\b(?:refund|bank account|fraud department|unauthorized charge|security alert|infected|stay on the (?:line|phone)|do not hang up|(?:give|send|tell) (?:me|us) (?:the |your )?(?:access |session )?(?:id|code)|unlock your account|cancel (?:your |the )?(?:charge|payment|subscription))\b/;
     if (action.test(text) && pressure.test(text)) return hit('remote-access', 'combines a remote access request with financial or security pressure');
     if (/\b(?:irs|social security|fbi|sheriff|tax authority)\b/.test(text) && /\b(?:arrest|warrant|jail|deportation)\b/.test(text) && /\b(?:pay now|payment today|pay immediately|bitcoin|gift cards?|wire transfer)\b/.test(text))
       return hit('government-pressure', 'threatens legal action to demand immediate payment');
@@ -1573,6 +1602,8 @@
       return hit('crypto-promise', 'promises guaranteed returns for a cryptocurrency investment');
     if (/\b(?:usps|fedex|ups|dhl)\b/.test(text) && /\b(?:redelivery|delivery failed|package (?:is )?on hold)\b/.test(text) && /\b(?:pay|settle)\b.{0,32}(?:fee|\$\d)/.test(text))
       return hit('delivery-fee', 'requests payment to release a package');
+    const pressureRisk = assessPressure(text);
+    if (pressureRisk.points >= 60) return hit('coercion', pressureRisk.reasons.join(', '));
     return null;
   }
 
@@ -1970,7 +2001,7 @@
     score += host.score;
     reasons.push(...host.reasons);
 
-    if (matchedSignals.length === 0 && host.score === 0) {
+    if (matchedSignals.length === 0 && host.score === 0 && !snapshot.largeOverlay && !snapshot.fullscreen) {
       const hostname = String(snapshot.hostname || '').toLowerCase();
       const hasPasswordField = Boolean(snapshot.hasPasswordField);
       const mentionsBrand = MAIL_IMPERSONATION_BRAND_PATTERN.test(`${titleText}\n${pageText.slice(0, 12000)}`);
@@ -2118,6 +2149,15 @@
         fakeLoginPage && score >= 8
       );
     }
+    if (!officialSite && !isMailHost(hostname) && (fullscreen || largeOverlay) && !articleOnly && !explanatoryContext) {
+      const risk = assessPressure(overlayText || pageText);
+      if (risk.points >= 75) {
+        block = true;
+        score += 8;
+        reasons.push(...risk.reasons);
+        categories.add('coercion');
+      }
+    }
     if (officialSite || isMailHost(hostname)) {
       block = false;
     }
@@ -2233,6 +2273,7 @@
 
   return {
     analyze,
+    assessPressure,
     analyzeRequest,
     analyzeDownload,
     analyzeHostname,

@@ -362,9 +362,12 @@
     blockDomain.setAttribute('data-gg-link-block', '1');
     blockDomain.textContent = 'Block this website';
 
+    const mayContinue = () => !result.passwordForm && !result.globallyBlocked &&
+      !(result.download && afterScamUntil > Date.now());
+    if (result.download && !mayContinue()) lead.textContent += ' Extra protection is pausing this download.';
     actions.append(back);
     if (result.download) openOnce.textContent = 'Continue to download';
-    if (!result.passwordForm && !result.globallyBlocked) actions.append(openOnce);
+    if (mayContinue()) actions.append(openOnce);
     actions.append(blockDomain);
     if (globalThis.GrandmaGuardFalsePositiveReport) {
       globalThis.GrandmaGuardFalsePositiveReport.appendSuggestButton(actions, {
@@ -384,7 +387,7 @@
         return;
       }
       if (target?.getAttribute?.('data-gg-link-open') === '1') {
-        if (!result.passwordForm && !result.globallyBlocked) openAllowedLink(href, result.paste ? '_blank' : anchor.target);
+        if (mayContinue()) openAllowedLink(href, result.paste ? '_blank' : anchor.target);
       }
       if (target?.getAttribute?.('data-gg-link-block') === '1') {
         extensionApi.runtime.sendMessage({

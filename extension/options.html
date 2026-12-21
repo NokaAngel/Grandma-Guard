@@ -5,32 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Grandma Guard settings</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
 </head>
 <body class="options-page">
   <main class="options-shell" aria-labelledby="history-title">
-    <header class="options-hero">
-      <div class="options-brand">
-        <img class="options-logo" src="icons/logo-v2-128.png" alt="">
-        <div>
-          <p class="options-brand-name">Grandma Guard</p>
-          <p class="options-tagline">Family protection for a safer web</p>
-        </div>
-      </div>
-      <div class="options-hero-copy">
-        <h1 id="history-title">Protection settings</h1>
-        <p>Only suspicious hostnames and matched reasons are kept locally. Normal browsing history is not recorded or transmitted.</p>
-      </div>
-      <button id="clearHistory" class="secondary" type="button">Clear history</button>
-    </header>
-
-    <section id="versionNotice" class="options-panel" hidden aria-labelledby="version-title">
+    <aside class="settings-nav"><div class="brand"><img src="icons/logo-v2-48.png" width="42" height="42" alt="">Grandma Guard</div><nav aria-label="Settings"><a href="#overview">Protection</a><a href="#websites">Website lists</a><a href="#family">Family & recovery</a><a href="#privacy">Email & privacy</a><a href="#activity">Activity</a><a href="#backup">Backup & support</a><a href="#updates">What's new</a></nav><a class="hub" href="safety.html">Open safety center &rarr;</a></aside>
+<div class="settings-content"><header><small>DEVICE SETTINGS</small><h1 id="history-title" tabindex="-1">Protection</h1></header><div data-page="overview"><section id="versionNotice" class="options-panel" hidden aria-labelledby="version-title">
       <h2 id="version-title">What's new</h2>
-      <p id="versionNoticeText">This update includes privacy and learning changes.</p>
+      <p id="versionNoticeText">From 2.2.0 through 2.5.0, Grandma Guard added signed threat rules, clipboard protection, safer downloads, a private checker, email scans and family recovery tools.</p>
       <p class="options-meta">Read the updated <a href="https://grandmaguard.nokaangel.dev/privacy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
+      <p><a href="#updates">Read all changes from 2.2.0 to 2.5.0</a></p>
       <button id="ackVersion" class="secondary" type="button">Got it</button>
-    </section>
-
-    <section class="options-panel" aria-labelledby="family-title">
+    </section><section class="options-panel">
       <h2 id="family-title" class="options-heading-with-icon">
         <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path fill="currentColor" d="M8.5 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm7 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM8.5 12.5c-2.7 0-5 1.5-5 3.4V18h10v-2.1c0-1.9-2.3-3.4-5-3.4zm7 0c-.4 0-.8 0-1.2.1 1.2.7 2 1.8 2 3.2V18H21v-2.1c0-1.9-2.3-3.4-5.5-3.4z"/>
@@ -42,7 +28,7 @@
       <div class="preset-row">
         <button id="applyGrandmaPreset" type="button">Apply Grandma preset</button>
       </div>
-      <p class="options-meta">Turns on Extra careful, Shopping mode, email learning, and auto after-scam protection. You can still set a caregiver PIN separately.</p>
+      <p class="options-meta">Turns on Extra careful, shopping checks, clipboard safety and automatic extra protection. Your email learning choice stays the same. You can still set a caregiver PIN separately.</p>
 
       <fieldset class="options-fieldset protection-cards">
         <legend class="visually-hidden">Protection level</legend>
@@ -73,7 +59,23 @@
         </label>
       </fieldset>
 
-      <h3 class="options-subtitle options-heading-with-icon">
+      <h3 class="options-subtitle">Clipboard and verification safety</h3>
+      <label class="options-toggle">
+        <input id="localSafetyEnabled" type="checkbox" checked>
+        <span>Protect selected links, payment addresses, and commands; warn about fake verification commands</span>
+      </label>
+      <p class="options-meta">Works locally on ordinary webpages. No clipboard history or background clipboard reads. Protects supported copy events, not every clipboard API or other application. Copy buttons, editors, and article/code examples are left alone. Known threats can be blocked before loading; your browser may show its own blocked-page error.</p>
+      <p id="networkGuardStatus" class="options-meta"></p>
+
+      <h3 class="options-subtitle">Shopping mode</h3>
+      <p class="options-meta">Adds extra scrutiny on checkout, payment, and gift-card pages.</p>
+      <label class="options-toggle">
+        <input id="shoppingModeEnabled" type="checkbox">
+        <span>Extra scrutiny on checkout pages</span>
+      </label>
+
+<p role="status" id="presetNotice"></p></section></div>
+<div data-page="websites"><section class="options-panel" id="lists"><h2>Website lists</h2>      <h3 class="options-subtitle options-heading-with-icon">
         <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
           <ellipse cx="12" cy="12" rx="3.6" ry="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
@@ -96,25 +98,6 @@
       <ul id="trustedHostList" class="trusted-list" aria-live="polite"></ul>
       <p id="trustedHostEmpty" class="options-meta">No trusted websites yet.</p>
 
-      <h3 class="options-subtitle">Official domain lists</h3>
-      <p class="options-meta">Grandma Guard ships trusted retailer and support domains with the extension. It can also fetch additive updates from the public <a href="https://github.com/NokaAngel/Grandma-Guard/blob/main/data/rule-packs.json" target="_blank" rel="noopener noreferrer">GitHub rule pack</a>. No browsing data is sent.</p>
-      <label class="options-toggle">
-        <input id="remoteRulePackEnabled" type="checkbox" checked>
-        <span>Use GitHub domain list updates</span>
-      </label>
-      <div class="options-row">
-        <button id="refreshRulePack" class="secondary" type="button">Refresh domain lists now</button>
-      </div>
-      <p id="rulePackStatus" class="options-meta">Checking domain list status…</p>
-
-      <h3 class="options-subtitle">Clipboard and verification safety</h3>
-      <label class="options-toggle">
-        <input id="localSafetyEnabled" type="checkbox" checked>
-        <span>Protect selected links, payment addresses, and commands; warn about fake verification commands</span>
-      </label>
-      <p class="options-meta">Works locally on ordinary webpages. No clipboard history or background clipboard reads. Protects supported copy events, not every clipboard API or other application. Copy buttons, editors, and article/code examples are left alone. Known threats can be blocked before loading; your browser may show its own blocked-page error.</p>
-      <p id="networkGuardStatus" class="options-meta"></p>
-
       <h3 class="options-subtitle">Family blocklist</h3>
       <p class="options-meta">Add hostnames that should never use Continue on this device, even with a PIN.</p>
       <div class="options-row trusted-row">
@@ -126,7 +109,26 @@
       <ul id="blockedHostList" class="trusted-list" aria-live="polite"></ul>
       <p id="blockedHostEmpty" class="options-meta">No blocked websites yet.</p>
 
-      <h3 class="options-subtitle">Strict mode</h3>
+      <h3 class="options-subtitle">Remembered suspicious link domains</h3>
+      <p class="options-meta">Domains learned from blocked suspicious links on this device.</p>
+      <ul id="learnedBadLinkList" class="trusted-list" aria-live="polite"></ul>
+      <p id="learnedBadLinkEmpty" class="options-meta">No suspicious link domains remembered yet.</p>
+          <h3 class="options-subtitle">Official domain lists</h3>
+      <p class="options-meta">Grandma Guard ships trusted retailer and support domains with the extension. It can also fetch additive updates from the public <a href="https://github.com/NokaAngel/Grandma-Guard/blob/main/data/rule-packs.json" target="_blank" rel="noopener noreferrer">GitHub rule pack</a>. No browsing data is sent.</p>
+      <label class="options-toggle">
+        <input id="remoteRulePackEnabled" type="checkbox" checked>
+        <span>Use GitHub domain list updates</span>
+      </label>
+      <div class="options-row">
+        <button id="refreshRulePack" class="secondary" type="button">Refresh domain lists now</button>
+      </div>
+      <p id="rulePackStatus" class="options-meta">Checking domain list status…</p>
+
+</section></div>
+<div data-page="family"><section class="options-panel" id="contact"><h2>Someone I trust</h2><p>Choose someone to call when a message feels wrong. This stays on this device and is excluded from backups. Nothing is sent automatically.</p>
+<form id="contactForm"><label>Display name<input id="contactName" maxlength="48" autocomplete="off" required></label>
+<label>Phone number<input id="contactPhone" type="tel" maxlength="28" autocomplete="off" required></label>
+<div class="options-row"><button>Save contact</button><button class="secondary" type="button" id="forgetContact">Remove</button></div><p role="status" id="contactStatus"></p></form></section><section class="options-panel" id="familyControls"><h2>Extra safeguards</h2>      <h3 class="options-subtitle">Strict mode</h3>
       <p class="options-meta">Require a caregiver PIN before anyone can use Continue on a blocked page.</p>
       <label class="options-toggle">
         <input id="strictModeEnabled" type="checkbox">
@@ -140,13 +142,6 @@
       </div>
       <p id="strictModeStatus" class="options-meta">Strict mode is off.</p>
 
-      <h3 class="options-subtitle">Shopping mode</h3>
-      <p class="options-meta">Adds extra scrutiny on checkout, payment, and gift-card pages.</p>
-      <label class="options-toggle">
-        <input id="shoppingModeEnabled" type="checkbox">
-        <span>Extra scrutiny on checkout pages</span>
-      </label>
-
       <h3 class="options-subtitle">After-scam protection</h3>
       <p class="options-meta">Turn on stronger protection for 48 hours after a suspicious incident.</p>
       <button id="activateAfterScam" class="secondary" type="button">Turn on 48-hour extra protection</button>
@@ -156,19 +151,27 @@
         <span>Automatically turn on after-scam protection when someone uses Continue</span>
       </label>
 
-      <h3 class="options-subtitle">Remembered suspicious link domains</h3>
-      <p class="options-meta">Domains learned from blocked suspicious links on this device.</p>
-      <ul id="learnedBadLinkList" class="trusted-list" aria-live="polite"></ul>
-      <p id="learnedBadLinkEmpty" class="options-meta">No suspicious link domains remembered yet.</p>
-    </section>
-
-    <section class="options-panel" aria-labelledby="summary-title">
+<p><a href="safety.html#recover">Open recovery steps</a></p></section></div>
+<div data-page="privacy"><section class="options-panel" aria-labelledby="learning-title">
+      <h2 id="learning-title">On-device email learning</h2>
+      <p>When allowed, Grandma Guard can remember short scam patterns from flagged emails on this device only - including sender labels and custom From domains - and you can mark mistakes as <strong>Not a scam</strong> inside an open email (with undo). Nothing is uploaded.</p>
+      <p class="options-meta">Read the full details in our <a id="privacyPolicyLink" href="https://grandmaguard.nokaangel.dev/privacy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
+      <label class="options-toggle">
+        <input id="localMailLearningEnabled" type="checkbox">
+        <span>Allow on-device email learning</span>
+      </label>
+      <p id="learnedSummary" class="options-meta">On-device email learning is off until you allow it.</p>
+      <button id="clearLearned" class="secondary" type="button">Clear learned email patterns</button>
+    </section></div>
+<div data-page="activity"><section class="options-panel" aria-labelledby="summary-title">
       <h2 id="summary-title">This week on this device</h2>
       <p class="options-meta">A simple local summary for families. Nothing is uploaded.</p>
       <div id="weeklySummary" class="summary-grid" aria-live="polite"></div>
-    </section>
-
-    <section class="options-panel" aria-labelledby="backup-title">
+    </section><button id="clearHistory" class="secondary" type="button">Clear history</button><h2 class="options-section-title">Detection history</h2>
+    <div id="emptyState" class="empty">No suspicious pages have been stopped.</div>
+    <div id="events" class="events" aria-live="polite"></div>
+    </div>
+<div data-page="backup"><section class="options-panel" aria-labelledby="backup-title">
       <h2 id="backup-title">Backup and restore</h2>
       <p class="options-meta">Export trusted sites, blocklist, and on-device email learning to a JSON file. PINs are never included.</p>
       <div class="options-row">
@@ -179,21 +182,7 @@
         </label>
       </div>
       <p id="backupStatus" class="options-meta"></p>
-    </section>
-
-    <section class="options-panel" aria-labelledby="learning-title">
-      <h2 id="learning-title">On-device email learning</h2>
-      <p>When allowed, Grandma Guard can remember short scam patterns from flagged emails on this device only - including sender labels and custom From domains - and you can mark mistakes as <strong>Not a scam</strong> inside an open email (with undo). Nothing is uploaded.</p>
-      <p class="options-meta">Read the full details in our <a id="privacyPolicyLink" href="https://grandmaguard.nokaangel.dev/privacy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
-      <label class="options-toggle">
-        <input id="localMailLearningEnabled" type="checkbox">
-        <span>Allow on-device email learning</span>
-      </label>
-      <p id="learnedSummary" class="options-meta">On-device email learning is off until you allow it.</p>
-      <button id="clearLearned" class="secondary" type="button">Clear learned email patterns</button>
-    </section>
-
-    <section class="options-panel options-donate" aria-labelledby="donate-title">
+    </section><section class="options-panel options-donate" aria-labelledby="donate-title">
       <div class="donate-row">
         <svg class="donate-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4.5 9.5h11.2v8.2a2.4 2.4 0 0 1-2.4 2.4H6.9a2.4 2.4 0 0 1-2.4-2.4V9.5z"/>
@@ -206,16 +195,63 @@
         </div>
         <a class="donate-button" href="https://ko-fi.com/nokaangel" target="_blank" rel="noopener noreferrer">Donate on Ko-fi</a>
       </div>
-    </section>
-
-    <h2 class="options-section-title">Detection history</h2>
-    <div id="emptyState" class="empty">No suspicious pages have been stopped.</div>
-    <div id="events" class="events" aria-live="polite"></div>
-    <p id="historyStatus" class="visually-hidden" aria-live="polite"></p>
+    </section></div><div data-page="updates" hidden>
+<article class="release-entry">
+  <div class="release-meta"><strong>Version 2.5.0</strong> <span>Development preview</span></div>
+  <div><h2>Family support and recovery</h2>
+  <ul>
+    <li>Scan the open message from the popup in supported webmail. The popup shows advice without receiving the email body.</li>
+    <li>Spot pressure to send money, stay on the phone or keep a transfer secret. New checks also cover fake toll notices and misleading notification prompts.</li>
+    <li>Find protection, website lists, family tools, email privacy, activity and backup in six settings sections. The Grandma preset now keeps your email learning choice.</li>
+    <li>Save an optional trusted contact on this device. Recovery help shows their number without contacting them automatically. Settings backups exclude the contact.</li>
+    <li>Turn on 48-hour extra protection from recovery help. Flagged download warnings hide the continue button while it is active. Strict mode and family blocks prevent trusting a site from its warning screen.</li>
+    <li>Download a private activity summary with the last 48 hours of recorded times, hostnames and actions.</li>
+    <li>Preview reports using just the domain and category. Opening a GitHub draft shares those fields with GitHub. Submitted issues are public. Private support remains available separately.</li>
+    <li>The website preview adds a redesigned homepage and pages for private checks, recovery, scam examples, rule search and reporting. Maintainers can prepare unsigned rule changes offline.</li>
+  </ul></div>
+</article>
+<article class="release-entry">
+  <div class="release-meta"><strong>Version 2.4.0</strong> <span>Development build</span></div>
+  <div><h2>Safety center and download warnings</h2>
+  <ul>
+    <li>Check a link or message locally without visiting the address. On supported browsers, read a QR code from a PNG or JPEG image.</li>
+    <li>Open recovery steps, browse common scam examples, search reviewed warnings and blocks, or preview a public GitHub report from the safety center.</li>
+    <li>Use the popup shortcuts to open the checker or get help after a suspected scam.</li>
+    <li>Recognize remote access requests, fake refund calls, government threats, fake job checks, secret payments, wallet recovery requests, gift card codes, guaranteed crypto returns and delivery fees.</li>
+    <li>Pause before opening links to remote access installers, programs disguised as documents and downloads presented as verification or refund steps. These checks cover links, not every browser download.</li>
+    <li>Keep warnings for dangerous requests from familiar senders. Reviewed blocks and risky download checks take priority over ordinary trusted-site exceptions.</li>
+  </ul></div>
+</article>
+<article class="release-entry">
+  <div class="release-meta"><strong>Version 2.3.0</strong> <span>Development build</span></div>
+  <div><h2>Clipboard, link and network protection</h2>
+  <ul>
+    <li>Get a warning when a fake verification page tells you to paste and run a system command. The check skips editable areas and common article or code examples.</li>
+    <li>Protect selected links, payment addresses and commands from page copy handlers that might replace them. Protected selections are copied as plain text. This does not monitor the system clipboard.</li>
+    <li>Manage clipboard and verification checks in settings and include that choice in backups.</li>
+    <li>Block reviewed hosts and paths earlier using bundled and updated browser network rules. This uses the declarativeNetRequest permission. Warning-only domains stay unblocked.</li>
+    <li>Stop suspicious clicks, pasted links and password submissions before the browser acts. Check the destination set by the submit button, too.</li>
+    <li>Warn when a short link hides its destination without visiting it on hover. Opening a link once no longer makes it a permanent exception.</li>
+    <li>Check for suspicious links, requests for sign-in codes and instructions to move money to a so-called safe account even after a previous message was marked safe.</li>
+    <li>Keep downloaded rules in their signed form so they can be verified again. Manual refreshes reject older cached versions. Signing tools check for mismatched keys and accidental replacement.</li>
+  </ul></div>
+</article>
+<article class="release-entry">
+  <div class="release-meta"><strong>Version 2.2.0</strong> <span>October 28, 2026</span></div>
+  <div><h2>Reviewed threat rules and fewer false alarms</h2>
+  <ul>
+    <li>Use signed lists to block specific hosts and dangerous paths across changing subdomains. Other domains can trigger warnings without blocking the entire site.</li>
+    <li>Allow ordinary website buttons and menus that use JavaScript links. Legitimate phone and text links no longer trigger a warning because of a single word like billing or support.</li>
+    <li>Limit phone-link warnings to supported webmail when several scam signals agree. Official and locally trusted sites skip these special-link warnings.</li>
+    <li>Verify public rule updates with the built-in Ed25519 key. The updates contain data only and do not run downloaded scripts.</li>
+  </ul></div>
+</article>
+</div></div><p id="historyStatus" class="visually-hidden" aria-live="polite"></p>
   </main>
   <script src="rule-packs-data.js"></script>
   <script src="rule-packs.js"></script>
   <script src="detection-engine.js"></script>
+  <script src="settings-nav.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

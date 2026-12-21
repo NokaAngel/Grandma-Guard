@@ -82,21 +82,7 @@
     if (report.domain) {
       params.set('domain', report.domain);
     }
-    if (report.fromDomain) {
-      params.set('from_domain', report.fromDomain);
-    }
-    if (report.mailHost) {
-      params.set('mail_host', report.mailHost);
-    }
-    params.set('version', report.version);
-    const reasons = formatReasonsInline(report.reasons);
-    if (reasons) {
-      params.set('reasons', reasons);
-    }
-    if (report.userNote) {
-      params.set('note', report.userNote);
-    }
-    return `${WEB_REPORT_BASE}?${params.toString()}`;
+    return WEB_REPORT_BASE + "/#" + params.toString();
   }
 
   function buildGitHubReportUrl(input = {}) {

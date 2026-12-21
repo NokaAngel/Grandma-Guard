@@ -1,6 +1,8 @@
 name: Publish browser release
 
 on:
+  push:
+    tags: ['v2.5.0']
   release:
     types:
       - published
@@ -26,7 +28,7 @@ jobs:
       - name: Verify release tag
         shell: powershell
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
         run: |
           $releaseVersion = $env:RELEASE_TAG.TrimStart("v")
           $chromiumVersion = (
@@ -55,7 +57,7 @@ jobs:
       - name: Run Mozilla package review
         shell: powershell
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
         run: |
           $version = $env:RELEASE_TAG.TrimStart("v")
           Expand-Archive `
@@ -92,12 +94,17 @@ jobs:
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$RELEASE_TAG" dist/*.zip --clobber
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            test "$(gh release view "$RELEASE_TAG" --json isPrerelease --jq .isPrerelease)" = true
+            test "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$GITHUB_SHA"
+          fi
+          gh release upload "$RELEASE_TAG" dist/*.zip --clobber
 
   chrome:
     name: Submit Chrome update
-    if: vars.CHROME_AUTO_PUBLISH == 'true'
+    if: github.event_name == 'release' && github.event.release.prerelease == false && vars.CHROME_AUTO_PUBLISH == 'true'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -171,7 +178,7 @@ jobs:
 
   firefox:
     name: Submit Firefox update
-    if: vars.FIREFOX_AUTO_PUBLISH == 'true'
+    if: github.event_name == 'release' && github.event.release.prerelease == false && vars.FIREFOX_AUTO_PUBLISH == 'true'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
